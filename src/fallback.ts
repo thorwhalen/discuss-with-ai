@@ -17,7 +17,7 @@ export interface FallbackOptions {
   isUnavailable?: (error: unknown) => boolean;
 }
 
-const hasStatus = (e: unknown, ...codes: number[]) => codes.includes((e as { status: number } | undefined)?.status as number);
+const hasStatus = (e: any, ...codes: number[]) => codes.includes(e?.status);
 
 /**
  * `primary` while it answers, else `fallback`. The first call probes `primary.getList({})` once: it

@@ -34,7 +34,6 @@ export function createDocumentStore(doc: JsonDocument<unknown[]>): ButtonStore {
     return v;
   };
   const find = (list: unknown[], id: string) => list.findIndex((e) => (e as Row | null)?.id === id);
-  const missing = (id: string) => new Error(`Item not found: ${id}`);
   return {
     async getList() {
       const data = (await load()) as DiscussionButton[];
@@ -51,7 +50,7 @@ export function createDocumentStore(doc: JsonDocument<unknown[]>): ButtonStore {
     async update(id, data) {
       const list = await load();
       const i = find(list, id);
-      if (i < 0) throw missing(id);
+      if (i < 0) throw new Error(`Item not found: ${id}`);
       const item = { ...(list[i] as Row), ...data, id } as unknown as DiscussionButton;
       await doc.write(list.map((e, j) => (j === i ? item : e)));
       return item;
@@ -59,7 +58,7 @@ export function createDocumentStore(doc: JsonDocument<unknown[]>): ButtonStore {
     async delete(id) {
       const list = await load();
       const i = find(list, id);
-      if (i < 0) throw missing(id);
+      if (i < 0) throw new Error(`Item not found: ${id}`);
       await doc.write(list.filter((_, j) => j !== i));
     },
     status: () => ({ backend: doc.backend ?? 'custom' }),
