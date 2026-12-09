@@ -20,7 +20,15 @@
     "chatgpt",
     "prompt",
     "discuss",
-    "web-component"
+    "web-component",
+    "share-button",
+    "ask-ai",
+    "open-in-chatgpt",
+    "gemini",
+    "grok",
+    "llm",
+    "button",
+    "custom-element"
   ],
   "sideEffects": [
     "./dist/auto.js",
