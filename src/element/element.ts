@@ -50,6 +50,9 @@ export class DiscussWithAIElement extends Base {
   private _area: HTMLElement | null = null;
   private _live: HTMLElement | null = null;
   private _last: DiscussionPlan | null = null;
+  private _ret = false;
+  private _title = '';
+  private _inerted: Element[] = [];
 
   get options(): ElementOptions { return this._o; }
   set options(v: ElementOptions) { this._o = v || {}; this._dirty(); }
@@ -167,11 +170,12 @@ export class DiscussWithAIElement extends Base {
         root.append(this._trigger);
       }
       this._pop = h('div', { id: 'pop', class: 'pop' + (fb ? ' fb' : ''), part: 'panel', role: 'dialog', 'aria-label': L.panelTitle,
-        popover: fb ? null : 'auto', onkeydown: (e: KeyboardEvent) => { if (e.key === 'Escape' && fb) { this._fb(false); } } });
+        popover: fb ? null : 'auto', onkeydown: (e: KeyboardEvent) => { if (e.key === 'Escape') { this._ret = true; if (fb) this._fb(false); } } });
       if (!fb) this._pop.addEventListener('toggle', (e) => (e as any).newState === 'open' ? this._opened() : this._closed());
       root.append(this._pop);
     } else {
-      this._area = h('div', { class: c.variant === 'row' ? 'row' : '' });
+      const row = c.variant === 'row';
+      this._area = h('div', { class: row ? 'row' : '', role: row ? 'group' : null, 'aria-label': row ? c.label || L.discuss : null });
       root.append(this._area, this._live);
     }
   }
@@ -185,7 +189,7 @@ export class DiscussWithAIElement extends Base {
     this._fbOpen = open;
     this._pop!.classList.toggle('open', open);
     if (open) { this._opened(); document.addEventListener('pointerdown', this._outside, true); }
-    else { document.removeEventListener('pointerdown', this._outside, true); this._closed(); this._trigger?.focus(); }
+    else { document.removeEventListener('pointerdown', this._outside, true); this._ret = true; this._closed(); }
   }
   private _outside = (e: Event) => { if (!e.composedPath().includes(this)) this._fb(false); };
   private _grab = () => { this._sel = (globalThis.getSelection?.()?.toString() ?? '').trim(); };
@@ -198,7 +202,7 @@ export class DiscussWithAIElement extends Base {
   private _opened() {
     this._trigger?.setAttribute('aria-expanded', 'true');
     this._view = 'list'; this._notice = null; this._clearLive();
-    this._paintPanel(); this._place();
+    this._paintPanel(); this._place(); this._inert(true);
     addEventListener('resize', this._onSize); addEventListener('scroll', this._onSize, true);
     this._focusFirst();
   }
@@ -206,6 +210,18 @@ export class DiscussWithAIElement extends Base {
     this._trigger?.setAttribute('aria-expanded', 'false');
     removeEventListener('resize', this._onSize); removeEventListener('scroll', this._onSize, true);
     clearTimeout(this._timer);
+    this._inert(false);
+    if (this._ret) this._trigger?.focus();
+    this._ret = false;
+  }
+  /** Below 640px the sheet is modal-like: the rest of the page is inert while it is open. */
+  private _inert(on: boolean) {
+    for (const e of this._inerted) e.removeAttribute('inert');
+    this._inerted = [];
+    if (!on || !matchMedia('(max-width:639px)').matches) return;
+    for (let n: Element | null = this; n && n !== document.documentElement; n = n.parentElement)
+      for (const sib of Array.from(n.parentElement?.children ?? []))
+        if (sib !== n && !sib.hasAttribute('inert') && !['SCRIPT', 'STYLE'].includes(sib.tagName)) { sib.setAttribute('inert', ''); this._inerted.push(sib); }
   }
   private _focusFirst() {
     const p = this._pop!;
@@ -252,11 +268,14 @@ export class DiscussWithAIElement extends Base {
       const p = this._plans.get(b.id), bad = this._errs.get(b.id);
       const link = p?.delivery.kind === 'open';
       let n = holder.firstElementChild as HTMLElement | null;
+      const n0 = n;
       if (!n || (n.tagName === 'A') !== link) {
         const props = { class: cls, part: 'button', onclick: (e: Event) => this._click(b, e) };
         n = link ? h('a', props) : h('button', { type: 'button', ...props });
         n.append(...(icon ? [this._icon()] : []), h('span', { text }));
+        const had = !!n0 && this.shadowRoot!.activeElement === n0;
         holder.replaceChildren(n);
+        if (had) n.focus();
       }
       if (link && p!.delivery.kind === 'open') {
         const url = p!.delivery.url, web = /^https?:/i.test(url);
@@ -302,7 +321,8 @@ export class DiscussWithAIElement extends Base {
       const btn = e.target as HTMLElement;
       this._env.copy(plan.prompt).then(() => (btn.textContent = this.msgs.copiedPrompt), () => (btn.textContent = this.msgs.copyFailed));
     } });
-    live.replaceChildren(h('span', { class: error ? 'e' : '', text }), copy || '');
+    const close = this._pop && h('button', { type: 'button', class: 'b', text: L.close, onclick: () => { this._ret = true; this.hide(); } });
+    live.replaceChildren(h('span', { class: error ? 'e' : '', text }), copy || '', close || '');
     live.hidden = false;
   }
 
@@ -314,7 +334,8 @@ export class DiscussWithAIElement extends Base {
     this._paints.clear();
     const es = this._visible();
     const list = c.variant === 'button' ? es.slice(0, 1) : es;
-    this._area.replaceChildren(...list.map((e) =>
+    const lead = c.variant === 'row' && h('span', { class: 'lead' }, this._icon(), (c.label || this.L.discuss) + ':');
+    this._area.replaceChildren(...(lead ? [lead] : []), ...list.map((e) =>
       c.variant === 'button' ? this._sendNode(e.button, c.label || this.L.discuss, 't' + (c.iconOnly ? ' i' : ''), true)
         : this._sendNode(e.button, e.button.name, 'b')));
   }
@@ -322,11 +343,11 @@ export class DiscussWithAIElement extends Base {
   private _paintPanel() {
     const pop = this._pop!, L = this.L, c = this._cfg();
     this._paints.clear();
-    const close = h('button', { type: 'button', class: 'x', text: '×', 'aria-label': L.close, title: L.close, onclick: () => this.hide() });
-    const title = this._view === 'adjust' ? (this._draft?.saving && !this._draft.id ? L.newButton : this._draftTitle()) : L.panelTitle;
+    const close = h('button', { type: 'button', class: 'x', text: '×', 'aria-label': L.close, title: L.close, onclick: () => { this._ret = true; this.hide(); } });
+    const title = this._view === 'adjust' ? this._title : L.panelTitle;
     const head = h('div', { class: 'hd' }, h('h2', { tabindex: '-1', text: title }), close);
     const body = h('div', { class: 'bd' });
-    pop.replaceChildren(head, body, this._live!);
+    pop.replaceChildren(head, this._live!, body);
     if (this._view === 'adjust') return void this._paintAdjust(body);
     this._av = null;
     const es = this._visible(), hidden = this._entries.filter((e) => !e.available).length;
@@ -346,7 +367,6 @@ export class DiscussWithAIElement extends Base {
     if (c.custom && es.length) body.append(h('button', { type: 'button', class: 'nw', text: L.newButton, onclick: () => this._adjust(null) }));
     this._place();
   }
-  private _draftTitle() { return this._draft?.name || this.L.adjust; }
 
   private _adjust(e: ButtonEntry | null) {
     const base = (e?.button ?? this._visible()[0]?.button ?? this._builtins()[0])!;
@@ -355,6 +375,7 @@ export class DiscussWithAIElement extends Base {
       id: custom ? base.id : null, name: custom ? base.name : '', target: base.target, prompt: base.prompt,
       model: base.model ?? '', effort: base.effort ?? '', content: this._cfg().content, saving: !e,
     };
+    this._title = e ? `${this.L.adjust}: ${base.name}` : this.L.newButton;
     this._view = 'adjust'; this._clearLive(); this._paintPanel();
     (this._pop!.querySelector('h2') as HTMLElement).focus();
   }

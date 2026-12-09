@@ -36,6 +36,10 @@ export interface Labels {
   unavailable: string;
   /** `{reason}` is filled in. */
   storeError: string;
+  /** Shown instead of the model and effort fields when the target honours neither; `{target}` is filled in. */
+  chooseThere: string;
+  /** What each kind of page data is called in the "leaves this page" line. */
+  leaveWords: Record<string, string>;
 }
 
 /** Everything an element can be given. Attributes cover the plain values; `options` carries the rest. */

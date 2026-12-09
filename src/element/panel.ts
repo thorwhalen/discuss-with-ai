@@ -1,5 +1,5 @@
 /** The Adjust view: one form over one draft, recomputing the plan as fields change. */
-import { h } from './dom';
+import { fill, h } from './dom';
 import type { Labels } from './types';
 import type { ContentMode, DiscussionPlan, Limits, TargetRecord } from '../types';
 
@@ -53,6 +53,7 @@ export function adjustView(c: AdjustCtx) {
   const dl = (id: string) => h('datalist', { id });
   const mDl = dl('dwa-m'), eDl = dl('dwa-e');
   const mTag = h('span', { class: 'tag' }), eTag = h('span', { class: 'tag' });
+  const there = h('p', { class: 'ln' });
   const model = h('input', { list: 'dwa-m', value: d.model, autocomplete: 'off', oninput: bind('model') });
   const effort = h('input', { list: 'dwa-e', value: d.effort, autocomplete: 'off', oninput: bind('effort') });
   const text = h('input', { type: 'checkbox', checked: d.content === 'text', onchange: (e: Event) => {
@@ -68,21 +69,23 @@ export function adjustView(c: AdjustCtx) {
   if (custom) actions.append(h('button', { type: 'button', class: 'b dl', text: L.delete, onclick: c.onDelete }));
   actions.append(h('button', { type: 'button', class: 'b', text: L.cancel, onclick: c.onBack }));
 
+  const mField = field(L.model, model, mTag), eField = field(L.effort, effort, eTag);
   const el = h('div', { class: 'fm', part: 'adjust' },
     named ? field(L.buttonName, name, nameCount) : '',
     field(L.target, sel),
     field(L.prompt, prompt, count),
-    field(L.model, model, mTag), mDl,
-    field(L.effort, effort, eTag), eDl,
+    mField, mDl, eField, eDl, there,
     h('label', { class: 'sw' }, text, L.sendText),
     leaves, notes, err,
     field(L.preview, preview),
     actions);
 
-  const tag = (span: HTMLElement, plan: DiscussionPlan | null, key: string, value: string) => {
-    const o = plan?.options.find((x) => x.name === key);
-    span.className = 'tag' + (o?.sent ? ' s' : '');
-    span.textContent = !value || !o ? '' : !o.sent ? L.notSentTag : o.honoured === 'app-only' ? L.appOnlyTag : L.sentTag;
+  const tag = (span: HTMLElement, t: TargetRecord | undefined, key: string) => {
+    const hon = t?.params?.[key]?.honoured;
+    const sent = hon === 'yes' || hon === 'app-only';
+    span.className = 'tag' + (sent ? ' s' : '');
+    span.textContent = hon === 'app-only' ? L.appOnlyTag : sent ? L.sentTag : L.notSentTag;
+    return sent;
   };
   const suggest = (list: HTMLElement, t: TargetRecord | undefined, key: string) =>
     list.replaceChildren(...(t?.params?.[key]?.values ?? []).map((v) => h('option', { value: v })));
@@ -92,10 +95,14 @@ export function adjustView(c: AdjustCtx) {
     update(plan: DiscussionPlan | null, error?: string) {
       const t = c.targets.find((x) => x.id === d.target);
       suggest(mDl, t, 'model'); suggest(eDl, t, 'effort');
-      tag(mTag, plan, 'model', d.model); tag(eTag, plan, 'effort', d.effort);
-      leaves.textContent = plan ? `${L.leaves}: ${plan.leaves.join(', ') || '-'}` : '';
-      notes.replaceChildren(...(plan?.warnings ?? []).map((w) => h('li', { text: w.message })));
-      notes.hidden = !plan?.warnings.length;
+      const ms = tag(mTag, t, 'model'), es = tag(eTag, t, 'effort');
+      mField.hidden = eField.hidden = !ms && !es;
+      there.hidden = ms || es;
+      there.textContent = fill(L.chooseThere, { target: t?.label ?? '' });
+      leaves.textContent = plan ? `${L.leaves}: ${plan.leaves.map((k) => L.leaveWords[k] ?? k).join(', ') || '-'}` : '';
+      const ws = (plan?.warnings ?? []).filter((w) => w.code !== 'param-not-sent' && w.code !== 'param-app-only');
+      notes.replaceChildren(...ws.map((w) => h('li', { text: w.message })));
+      notes.hidden = !ws.length;
       err.textContent = error ?? ''; err.hidden = !error;
       const dv = plan?.delivery;
       preview.value = !plan ? '' : dv?.kind === 'copy' ? dv.text : plan.prompt;

@@ -29,4 +29,6 @@ export const LABELS: Readonly<Labels> = Object.freeze({
   notKept: 'These buttons will not be kept after you leave the page.',
   unavailable: '{count} saved button(s) hidden: their destination is not offered here.',
   storeError: 'Your saved buttons could not be read: {reason}',
+  chooseThere: 'Model and effort: choose them in {target}',
+  leaveWords: { url: 'the page address', title: 'the page title', text: 'the page text', selection: 'your selection' },
 });

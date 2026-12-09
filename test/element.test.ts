@@ -116,4 +116,33 @@ describe('element', () => {
     expect(el.parentElement).toBe(host);
     expect(root(el).querySelectorAll('.b').length).toBe(2);
   });
+
+  it('keyboard: focus enters the panel and survives the link swap; Esc returns it to the trigger', async () => {
+    const el = await make('<discuss-with-ai page-url="https://example.com/p"></discuss-with-ai>', { store: store(), env: fakeEnv() });
+    const t = root(el).querySelector('button.t') as HTMLElement;
+    t.focus();
+    t.click();
+    await tick(60);
+    const active = root(el).activeElement as HTMLElement;
+    expect(active).toBeTruthy();
+    expect(active.closest('.li')).not.toBeNull();
+    expect(active.tagName).toBe('A');
+    active.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true }));
+    await tick();
+    expect(root(el).activeElement).toBe(t);
+    expect(t.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('adjust: not-sent tag from the target, no amber duplicate, one line when neither is honoured', async () => {
+    const el = await make('<discuss-with-ai page-url="https://example.com/p"></discuss-with-ai>', { store: store(), env: fakeEnv() });
+    el.show();
+    await tick();
+    (root(el).querySelector('.ad') as HTMLElement).click();
+    await tick(60);
+    const text = root(el).textContent!;
+    expect(root(el).querySelector('h2')!.textContent).toBe('Adjust: With Claude AI');
+    expect(text).toContain('Model and effort: choose them in');
+    expect(root(el).querySelector('ul.nt:not([hidden])')).toBeNull();
+    expect(text).toContain('the page address');
+  });
 });
