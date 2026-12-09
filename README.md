@@ -7,7 +7,7 @@ A "Discuss with AI" button for any web page. One script tag; the reader picks Cl
 <discuss-with-ai></discuss-with-ai>
 ```
 
-![The Discuss with AI panel open on a blog post](https://raw.githubusercontent.com/thorwhalen/discuss-with-ai/v1/docs/img/desktop-light-open.png)
+![The Discuss with AI panel open on a blog post](https://raw.githubusercontent.com/thorwhalen/discuss-with-ai/main/docs/img/desktop-light-open.png)
 
 Zero runtime dependencies, MIT, ESM plus one IIFE (about 18 kB gzip for everything, the core alone under 8.5 kB). Pin a version in production: `https://unpkg.com/discuss-with-ai@0.1.0`.
 
