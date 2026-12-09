@@ -80,6 +80,6 @@ test('copy button writes the prompt to the clipboard', async ({ page, context, b
     el.setAttribute('variant', 'row');
     el.setAttribute('targets', 'copy');
   });
-  await page.getByRole('button', { name: /^Copy/ }).click();
+  await page.getByRole('button', { name: /Copy prompt/ }).click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^Read http:\/\/127\.0\.0\.1:4173\/examples\/01-script-tag\.html\./);
 });
