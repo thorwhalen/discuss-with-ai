@@ -54,7 +54,7 @@ test('script tag, panel, fixed and custom buttons', async ({ page, baseURL }) =>
   // A custom button, created from the panel.
   const trigger = page.getByRole('button', { name: 'Discuss with AI' });
   if ((await trigger.getAttribute('aria-expanded')) !== 'true') await trigger.click();
-  await page.getByRole('button', { name: 'New button' }).click();
+  await page.getByRole('button', { name: 'Add a button…' }).click();
   await page.getByLabel('Button name').fill('Summarize');
   await page.locator('textarea:not([readonly])').fill('{source} Summarize it in three bullets.');
   await page.getByRole('button', { name: 'Save', exact: true }).click();

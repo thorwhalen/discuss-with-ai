@@ -9,6 +9,8 @@ import {
 import { defaultStore } from '../store';
 import { TARGETS } from '../targets';
 import { iconSvg } from '../icon';
+
+const CLOSE_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 import type {
   BrowserEnv, ButtonEntry, ButtonStore, DiscussResult, DiscussWithAI, DiscussionButton, DiscussionPlan, Target,
 } from '../types';
@@ -349,7 +351,8 @@ export class DiscussWithAIElement extends Base {
   private _paintPanel() {
     const pop = this._pop!, L = this.L, c = this._cfg();
     this._paints.clear();
-    const close = h('button', { type: 'button', class: 'x', text: '×', 'aria-label': L.close, title: L.close, onclick: () => { this._ret = true; this.hide(); } });
+    const close = h('button', { type: 'button', class: 'x', 'aria-label': L.close, title: L.close, onclick: () => { this._ret = true; this.hide(); } });
+    close.innerHTML = CLOSE_SVG;
     const title = this._view === 'adjust' ? this._title : L.panelTitle;
     const head = h('div', { class: 'hd' }, h('h2', { tabindex: '-1', text: title }), close);
     const body = h('div', { class: 'bd' });
@@ -361,6 +364,7 @@ export class DiscussWithAIElement extends Base {
     if (this._err) note('e', fill(L.storeError, { reason: this._err }));
     else if (c.custom && this._ensure().options.store?.status?.().backend === 'memory') note('w', L.notKept);
     if (hidden) note('w', fill(L.unavailable, { count: hidden }));
+    for (const t of this._o.notices ?? []) note('w', t);
     if (this._notice) {
       const n = this._notice;
       note('', n.text, n.undo ? h('button', { type: 'button', text: L.undo, onclick: n.undo }) : undefined);

@@ -64,6 +64,8 @@ export interface ElementOptions extends DiscussOptions {
   prompt?: string;
   page?: PageInput;
   labels?: Partial<Labels>;
+  /** One-line notices shown at the top of the panel's list, e.g. to say which destinations this page does not offer ("Claude Code: on a computer"). */
+  notices?: readonly string[];
   /** The localStorage key of the default store. */
   storageKey?: string;
   /** `light` or `dark` forces the panel's scheme; default follows the system. */

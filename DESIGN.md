@@ -14,17 +14,17 @@ Rules that follow:
 
 ## Theming surface
 
-Custom properties (all optional, set on the element or an ancestor): `--dwa-font`, `--dwa-fg`, `--dwa-bg`, `--dwa-border`, `--dwa-accent`, `--dwa-radius`, `--dwa-gap`. Parts: `trigger`, `panel`, `button`, `adjust`, `field`, `prompt`, `notice`.
+Custom properties (all optional, set on the element or an ancestor): `--dwa-font`, `--dwa-fg`, `--dwa-bg`, `--dwa-border`, `--dwa-accent`, `--dwa-radius` (the panel), `--dwa-control-radius` (buttons, fields and notices; default 8px), `--dwa-gap`. Parts: `trigger`, `panel`, `button`, `adjust`, `field`, `prompt`, `notice`.
 
 Light and dark: `color-scheme: light dark` follows `prefers-color-scheme` for the panel surface (system `Canvas` and `CanvasText`) and the accent (`light-dark()`). A host that switches theme with its own class sets the `scheme="light|dark"` attribute (or sets `--dwa-bg` and `--dwa-fg`). The trigger and row buttons are transparent over the host, so they follow the host automatically.
 
 ## The three renderers
 
-**Trigger (panel variant).** An outlined button: sparkle-bubble icon (the package icon, 18px, `currentColor`) then the label "Discuss with AI". Height 40px (44px on coarse pointers), horizontal padding 14px, radius from `--dwa-radius`. `icon-only` drops the text to an accessible name and makes it a 40px square. Pressed state: slight background mix; the focus ring is 2px accent with 2px offset.
+**Trigger (panel variant).** An outlined button: sparkle-bubble icon (the package icon, 18px, `currentColor`) then the label "Discuss with AI". Height 40px (44px on coarse pointers), horizontal padding 14px, radius from `--dwa-control-radius`. `icon-only` drops the text to an accessible name and makes it a 40px square. Pressed state: slight background mix; the focus ring is 2px accent with 2px offset.
 
-**Panel.** Opens under the trigger (over it when there is no room below), 22rem wide, clamped inside the viewport with an 8px margin. On screens narrower than 640px it is a **bottom sheet**: full width, rounded top corners, up to 85dvh tall, scrollable, dimmed backdrop; the thumb reaches everything and nothing is hidden behind the keyboard-free top edge. Header: the title ("Discuss this page") and a close button (a plain "×" with an accessible name, 44px hit area). Three views share one frame:
+**Panel.** Opens under the trigger (over it when there is no room below), 22rem wide, clamped inside the viewport with an 8px margin. On screens narrower than 640px it is a **bottom sheet**: full width, rounded top corners, up to 85dvh tall, scrollable, dimmed backdrop; the thumb reaches everything and nothing is hidden behind the keyboard-free top edge. Header: the title ("Discuss this page") and a close button (a line-icon X, 2px stroke like the package icon, with an accessible name, 44px hit area). Three views share one frame:
 
-- **List.** One full-width row per button: the name on the left (text, never an icon-only control), "Adjust" as a quiet text button on the right. Pressing the name sends at once. Rows are 48px tall, separated by hairlines. Custom buttons come after the fixed ones with no extra heading; "New button" is the last row, accent-coloured text. Status lines (hidden destinations, "will not be kept", store errors, Undo after Delete) are one-line notices above the list.
+- **List.** One full-width row per button: the name on the left (text, never an icon-only control), "Adjust" as a quiet text button on the right. Pressing the name sends at once. Rows are 48px tall, separated by hairlines. Custom buttons come after the fixed ones with no extra heading; "Add a button…" is the last row, accent-coloured text. Status lines (hidden destinations, "will not be kept", store errors, Undo after Delete) are one-line notices above the list.
 - **Adjust.** One column of labelled fields: send to (select), prompt (textarea with a live count), model and effort (text inputs with suggestions). Beside model and effort a small tag says what happens: `sent`, `app only`, or `not sent: choose it there yourself`. Then one line "Leaves this page: url, title", the page-text switch, the warnings, the read-only preview of exactly what will be sent, and the actions. Primary action (Send) is the only filled button; Save, Save as button, Delete and Back are outlined or text. Delete is the one red-text action and is never first.
 - **Result.** A `role="status"` line with the sentence from the core and a "Copy prompt" button, always, because a blocked tab and a missing app cannot be detected. A "Close" action follows.
 
@@ -32,7 +32,7 @@ Light and dark: `color-scheme: light dark` follows `prefers-color-scheme` for th
 
 ## Icons versus labels
 
-Text labels everywhere an action is named: the trigger, every list row, every form action. The only icon is the package's own sparkle-bubble on the trigger. The close "×" is a glyph with `aria-label` and `title`. No icon-only "adjust" gear: a text label is clearer and costs little width at 22rem.
+Text labels everywhere an action is named: the trigger, every list row, every form action. The only icon is the package's own sparkle-bubble on the trigger. The close X is an inline line icon with `aria-label` and `title`. No icon-only "adjust" gear: a text label is clearer and costs little width at 22rem.
 
 ## Phone and desktop
 
