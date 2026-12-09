@@ -8,7 +8,7 @@ export { DiscussError } from './errors';
 export { DEFAULT_LIMITS, DEFAULT_PROMPT, DEFAULT_STORAGE_KEY, MESSAGES } from './defaults';
 export { renderTemplate, templateVars } from './template';
 export { stripInvisible } from './sanitize';
-export { chainResolvers, currentPage, mainText } from './source';
+export { chainResolvers, currentPage, isLocalAddress, mainText } from './source';
 export {
   BUILTIN_BUTTONS,
   CLAUDE,

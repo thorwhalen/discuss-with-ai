@@ -298,3 +298,14 @@ describe('prepare: resolvers and synchrony', () => {
     expect(env.calls).toEqual([]);
   });
 });
+
+describe('local pages', () => {
+  it('warns that a cloud target cannot open a localhost link, and not in text mode', async () => {
+    const page = { url: 'http://localhost:3000/post', title: 'T', text: 'body' };
+    const link = await prepare({ page });
+    expect(link.warnings.map((w) => w.code)).toContain('private-source');
+    expect(link.warnings.find((w) => w.code === 'private-source')!.message).toContain('Claude AI');
+    const text = await prepare({ page, content: 'text' });
+    expect(text.warnings.map((w) => w.code)).not.toContain('private-source');
+  });
+});

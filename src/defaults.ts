@@ -33,7 +33,7 @@ export const MESSAGES: Messages = {
   sent: 'Sent to {target}.',
   failed: 'That did not work. Copy the prompt instead.',
   warnOverflow: 'Too long for a link, so the prompt will be copied for you to paste.',
-  warnPrivate: 'This page is private: {target} cannot open the link, and the address will be sent to it.',
+  warnPrivate: 'This page is private or local: {target} cannot open the link, and the address will be sent to it. Send the page text instead.',
   warnParamNotSent: '{target} ignores {param} in links. Choose {value} there yourself.',
   warnParamAppOnly: 'Only the {target} app uses {param} from a link.',
   warnTruncated: 'The page text was cut to {max} characters.',

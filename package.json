@@ -82,7 +82,8 @@
     "test": "vitest run --passWithNoTests",
     "typecheck": "tsc --noEmit",
     "size": "node scripts/size-budget.mjs",
-    "smoke": "npm run build && node scripts/smoke-node.mjs && playwright test e2e/smoke.spec.ts"
+    "smoke": "npm run build && node scripts/smoke-node.mjs && playwright test e2e/smoke.spec.ts",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build && npm run size"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

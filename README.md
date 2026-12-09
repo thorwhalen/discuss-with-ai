@@ -51,7 +51,7 @@ Each target record states how it was checked. The full generated table is [skill
 | Claude Code command | documented | copies a `claude` command |
 | Copy prompt, Share | documented | clipboard, system share sheet |
 
-Model and effort are honoured only where a target really takes them: the copied Claude Code command honours both, the Claude mobile app reads the model. Everywhere else the button stores your wish and the panel says "not sent: choose it there yourself". Nothing is ever auto-sent, and page text only enters a prompt inside delimiting tags.
+Model and effort are honoured only where a target really takes them: the copied Claude Code command honours both, the Claude mobile app reads the model. Everywhere else the button stores your wish and the panel says "not sent: choose it there yourself". A cloud AI cannot open `localhost`, `127.x`, `192.168.x`, `.local` or `file:` addresses: on such a page the plan warns and the panel suggests sending the page text instead. Nothing is ever auto-sent, and page text only enters a prompt inside delimiting tags.
 
 ## For AI agents
 

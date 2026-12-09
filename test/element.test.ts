@@ -145,4 +145,28 @@ describe('element', () => {
     expect(root(el).querySelector('ul.nt:not([hidden])')).toBeNull();
     expect(text).toContain('the page address');
   });
+
+  it('new button: the saved prompt is exactly what was typed, and its link carries it once', async () => {
+    const st = store();
+    const el = await make('<discuss-with-ai page-url="https://example.com/p" page-title="P"></discuss-with-ai>', { store: st, env: fakeEnv() });
+    el.show();
+    await tick();
+    (root(el).querySelector('.nw') as HTMLElement).click();
+    await tick(60);
+    const name = root(el).querySelector('input:not([type=checkbox])') as HTMLInputElement;
+    name.value = 'Summarize';
+    name.dispatchEvent(new Event('input', { bubbles: true }));
+    const prompt = root(el).querySelector('textarea:not([readonly])') as HTMLTextAreaElement;
+    prompt.value = '{source} Summarize it in three bullets.';
+    prompt.dispatchEvent(new Event('input', { bubbles: true }));
+    await tick(60);
+    const save = [...root(el).querySelectorAll('button')].find((b) => b.textContent === 'Save') as HTMLElement;
+    save.click();
+    await tick(80);
+    const { data } = await st.getList();
+    expect(data).toHaveLength(1);
+    expect(data[0].prompt).toBe('{source} Summarize it in three bullets.');
+    const a = [...root(el).querySelectorAll('a')].find((x) => x.textContent === 'Summarize')!;
+    expect(decodeURIComponent(a.getAttribute('href')!.split('q=')[1]!)).toBe('https://example.com/p Summarize it in three bullets.');
+  });
 });
