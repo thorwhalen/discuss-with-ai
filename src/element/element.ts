@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: MIT
 /**
  * The `<discuss-with-ai>` custom element: a trigger, a popover panel, a row of buttons, or one
  * button, over the headless core. Shadow DOM, no framework. Looks: DESIGN.md at the repo root.
  */
 import {
-  DEFAULT_LIMITS, MESSAGES, browserEnv, buttonsForTargets, createDiscussWithAI, createLocalStorageStore, findTarget,
+  BUILTIN_BUTTONS, CORE_TARGETS, DEFAULT_LIMITS, MESSAGES, browserEnv, buttonsForTargets, createDiscussWithAI, findTarget,
 } from '../index';
+import { defaultStore } from '../store';
 import { TARGETS } from '../targets';
 import { iconSvg } from '../icon';
 import type {
@@ -20,6 +22,7 @@ const Base = (typeof HTMLElement === 'undefined' ? class {} : HTMLElement) as ty
 const ATTRS = ['variant', 'targets', 'buttons', 'custom', 'label', 'icon-only', 'no-trigger', 'content', 'prompt',
   'storage-key', 'page-url', 'page-title', 'scheme'] as const;
 const UNDO_MS = 6000;
+const TAG = 'discuss-with-ai';
 const csv = (s: string | null) => (s ? s.split(',').map((x) => x.trim()).filter(Boolean) : undefined);
 const msgOf = (e: unknown) => (e instanceof Error ? e.message : String(e));
 const popoverOk = () => typeof HTMLElement !== 'undefined' && 'showPopover' in HTMLElement.prototype;
@@ -28,7 +31,6 @@ export class DiscussWithAIElement extends Base {
   static readonly observedAttributes: readonly string[] = ATTRS;
   private _o: ElementOptions = {};
   private _api: DiscussWithAI | null = null;
-  private _stores = new Map<string, ButtonStore>();
   private _entries: ButtonEntry[] = [];
   private _err = '';
   private _plans = new Map<string, DiscussionPlan>();
@@ -99,7 +101,7 @@ export class DiscussWithAIElement extends Base {
     const page = { ...o.page, ...(a('page-url') ? { url: a('page-url')! } : {}), ...(a('page-title') ? { title: a('page-title')! } : {}) };
     return {
       variant: ((a('variant') as ElementVariant) || o.variant || 'panel') as ElementVariant,
-      targetIds: csv(a('targets')) ?? o.targetIds ?? ['claude', 'claude-code'],
+      targetIds: csv(a('targets')) ?? o.targetIds,
       buttonIds: csv(a('buttons')) ?? o.buttonIds,
       custom: on('custom', o.custom) !== false,
       label: a('label') ?? o.label ?? '',
@@ -114,11 +116,17 @@ export class DiscussWithAIElement extends Base {
   }
   private get L(): Labels { return { ...LABELS, ...this._o.labels }; }
   private get msgs() { return { ...MESSAGES, ...this._o.messages }; }
-  private _targets(): readonly Target[] { return this._o.targets ?? TARGETS; }
+  /** The allowlist: the listed ids resolved against `options.targets` (else every shipped target), else `options.targets`, else the core's. */
+  private _targets(): readonly Target[] {
+    const { targetIds } = this._cfg(), o = this._o;
+    if (!targetIds) return o.targets ?? CORE_TARGETS;
+    return targetIds.map((id) => findTarget(id, o.targets ?? TARGETS)).filter(Boolean) as Target[];
+  }
+  /** One fixed button per allowed target; with nothing listed, the core's two (Claude AI, Claude Code). */
   private _builtins(): DiscussionButton[] {
-    const c = this._cfg();
-    if (this._o.builtinButtons) return [...this._o.builtinButtons];
-    const ts = c.targetIds.map((id) => findTarget(id, this._targets())).filter(Boolean) as Target[];
+    const c = this._cfg(), o = this._o;
+    if (o.builtinButtons) return [...o.builtinButtons];
+    const ts = c.targetIds || o.targets ? this._targets() : BUILTIN_BUTTONS.map((b) => findTarget(b.target, CORE_TARGETS) as Target);
     return buttonsForTargets(ts, c.prompt ? { prompt: c.prompt } : undefined);
   }
   private _ensure(): DiscussWithAI {
@@ -129,9 +137,7 @@ export class DiscussWithAIElement extends Base {
       create: () => Promise.reject(new Error('off')), update: () => Promise.reject(new Error('off')),
       delete: () => Promise.reject(new Error('off')), status: () => ({ backend: 'off' }),
     };
-    const key = c.key ?? '';
-    if (!this._stores.has(key)) this._stores.set(key, createLocalStorageStore(c.key ? { key: c.key } : undefined));
-    const store = !c.custom ? empty : o.store ?? this._stores.get(key)!;
+    const store = !c.custom ? empty : o.store ?? defaultStore(c.key);
     return (this._api = createDiscussWithAI({
       source: o.source, extract: o.extract, env: o.env, limits: o.limits, messages: o.messages,
       targets: this._targets(), store, builtinButtons: this._builtins(),
@@ -435,14 +441,14 @@ export class DiscussWithAIElement extends Base {
 }
 
 /** Register the element. Does nothing when the tag is already defined. */
-export function defineElement(tag = 'discuss-with-ai'): void {
-  if (typeof customElements !== 'undefined' && !customElements.get(tag)) customElements.define(tag, DiscussWithAIElement);
+export function defineElement(): void {
+  if (typeof customElements !== 'undefined' && !customElements.get(TAG)) customElements.define(TAG, DiscussWithAIElement);
 }
 
 /** Create an element with these options inside `host` and return it. */
 export function mount(host: Element, options: ElementOptions = {}): DiscussWithAIElement {
   defineElement();
-  const el = document.createElement('discuss-with-ai') as DiscussWithAIElement;
+  const el = document.createElement(TAG) as DiscussWithAIElement;
   el.options = options;
   host.append(el);
   return el;

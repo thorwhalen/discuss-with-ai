@@ -22,4 +22,4 @@ Snippets (`withSnippets(template, ids)` appends them after a space): `concise`, 
 
 Template grammar: single braces, names `[a-z][A-Za-z0-9_]*`; standard names `{source}`, `{url}`, `{title}`, `{selection}`, `{text}`, `{lang}`; unknown names stay as written; `\{name}` is a literal; inserted values are never scanned again. `{text}` and `{selection}` always expand inside `<document>` and `<selection>` tags with the closing tag neutralised, and invisible characters are stripped from the final prompt.
 
-Do not write "use model X" into a prompt to pick a model: it cannot change the model. Model and effort are button fields, sent only where the target honours them.
+Do not write "use model X" into a prompt to pick a model: it cannot change the model. Model and effort are button fields, sent only where the target honors them.

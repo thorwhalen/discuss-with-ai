@@ -5,7 +5,7 @@ import { TARGETS } from '../dist/targets/index.js';
 const cell = (v) => (v === undefined || v === '' ? '' : String(v).replace(/\|/g, '\\|'));
 const params = (t) =>
   Object.entries(t.params ?? {})
-    .map(([k, p]) => `${k}: ${p.honoured}${p.name ? ` (\`${p.name}\`)` : ''}`)
+    .map(([k, p]) => `${k}: ${p.honored}${p.name ? ` (\`${p.name}\`)` : ''}`)
     .join('; ');
 const rows = TARGETS.map((t) =>
   [`\`${t.id}\``, t.label, t.kind, t.template ? `\`${t.template}\`` : t.openUrl ? `open \`${t.openUrl}\`` : '', t.arrival, params(t), t.status, t.verifiedOn, (t.refs ?? []).join(' ')]

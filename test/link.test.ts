@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_LIMITS, DEFAULT_PROMPT } from '../src/defaults';
 import { assertSafeUrl, buildCommand, buildUrl, overLimit, shellQuote } from '../src/link';
-import { CLAUDE } from '../src/targets-core';
+import { CLAUDE_TARGET } from '../src/targets-core';
 
 const PROMPT = DEFAULT_PROMPT.replace('{source}', 'https://example.com/post');
 
 describe('buildUrl', () => {
   it('produces the golden Claude link', () => {
-    expect(buildUrl(CLAUDE.template!, PROMPT, [])).toBe(
+    expect(buildUrl(CLAUDE_TARGET.template!, PROMPT, [])).toBe(
       'https://claude.ai/new?q=Read%20https%3A%2F%2Fexample.com%2Fpost.%20Then%20reply%20with%20one%20short%20sentence%20saying%20you%20are%20ready%20to%20discuss%20it%2C%20and%20wait%20for%20my%20question.%20Do%20not%20summarise%20it%20yet.%20If%20you%20cannot%20open%20it%2C%20say%20so%20and%20ask%20me%20to%20paste%20the%20text.',
     );
   });
@@ -64,19 +64,19 @@ describe('buildCommand', () => {
 describe('overLimit', () => {
   const long = 'x'.repeat(2100);
   it('limits http URLs by length', () => {
-    expect(overLimit(CLAUDE, 'https://a/' + long, 'p', DEFAULT_LIMITS)).toBe(true);
-    expect(overLimit(CLAUDE, 'https://a/' + 'x'.repeat(100), 'p', DEFAULT_LIMITS)).toBe(false);
+    expect(overLimit(CLAUDE_TARGET, 'https://a/' + long, 'p', DEFAULT_LIMITS)).toBe(true);
+    expect(overLimit(CLAUDE_TARGET, 'https://a/' + 'x'.repeat(100), 'p', DEFAULT_LIMITS)).toBe(false);
   });
   it('lets the target override the URL limit', () => {
-    expect(overLimit({ ...CLAUDE, maxUrlLength: 5000 }, 'https://a/' + long, 'p', DEFAULT_LIMITS)).toBe(false);
-    expect(overLimit({ ...CLAUDE, maxUrlLength: 20 }, 'https://a/' + 'x'.repeat(30), 'p', DEFAULT_LIMITS)).toBe(true);
+    expect(overLimit({ ...CLAUDE_TARGET, maxUrlLength: 5000 }, 'https://a/' + long, 'p', DEFAULT_LIMITS)).toBe(false);
+    expect(overLimit({ ...CLAUDE_TARGET, maxUrlLength: 20 }, 'https://a/' + 'x'.repeat(30), 'p', DEFAULT_LIMITS)).toBe(true);
   });
   it('limits custom schemes by prompt characters only', () => {
-    const t = { ...CLAUDE, maxPromptChars: 5 };
+    const t = { ...CLAUDE_TARGET, maxPromptChars: 5 };
     expect(overLimit(t, 'claude://' + long, 'abcde', DEFAULT_LIMITS)).toBe(false);
     expect(overLimit(t, 'claude://x', 'abcdef', DEFAULT_LIMITS)).toBe(true);
   });
   it('counts prompt characters as code points', () => {
-    expect(overLimit({ ...CLAUDE, maxPromptChars: 2 }, 'claude://x', '😀😀', DEFAULT_LIMITS)).toBe(false);
+    expect(overLimit({ ...CLAUDE_TARGET, maxPromptChars: 2 }, 'claude://x', '😀😀', DEFAULT_LIMITS)).toBe(false);
   });
 });

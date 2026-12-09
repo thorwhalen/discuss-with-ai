@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * The three targets the core ships (Claude AI, Claude Code, Copy prompt), lookup, and the
  * built-in buttons made from targets. The rest live in `discuss-with-ai/targets`.
@@ -6,7 +7,7 @@ import { DEFAULT_PROMPT } from './defaults';
 import type { DiscussionButton, Target, TargetRecord } from './types';
 
 /** Claude AI on the web: `claude.ai/new?q=`. */
-export const CLAUDE: TargetRecord = {
+export const CLAUDE_TARGET: TargetRecord = {
   id: 'claude',
   label: 'Claude AI',
   kind: 'prefill-url',
@@ -14,8 +15,8 @@ export const CLAUDE: TargetRecord = {
   openUrl: 'https://claude.ai/new',
   arrival: 'prefill',
   params: {
-    model: { honoured: 'no', note: 'model= ignored in a live check, 2026-12-09' },
-    effort: { honoured: 'no' },
+    model: { honored: 'no', note: 'model= ignored in a live check, 2026-12-09' },
+    effort: { honored: 'no' },
   },
   vendor: 'anthropic',
   status: 'live-verified',
@@ -24,7 +25,7 @@ export const CLAUDE: TargetRecord = {
 };
 
 /** Claude Code on the web: `claude.ai/code/new?q=`. */
-export const CLAUDE_CODE: TargetRecord = {
+export const CLAUDE_CODE_TARGET: TargetRecord = {
   id: 'claude-code',
   label: 'Claude Code',
   kind: 'prefill-url',
@@ -33,11 +34,11 @@ export const CLAUDE_CODE: TargetRecord = {
   arrival: 'prefill',
   params: {
     model: {
-      honoured: 'app-only',
+      honored: 'app-only',
       name: 'model',
       note: 'a full model id; read by the Claude mobile app, ignored by the browser',
     },
-    effort: { honoured: 'no' },
+    effort: { honored: 'no' },
   },
   vendor: 'anthropic',
   caveat: 'Needs a plan with Claude Code. A cloud session may not be able to fetch this page.',
@@ -47,7 +48,7 @@ export const CLAUDE_CODE: TargetRecord = {
 };
 
 /** Copy the prompt and nothing else. */
-export const COPY: TargetRecord = {
+export const COPY_TARGET: TargetRecord = {
   id: 'copy',
   label: 'Copy prompt',
   kind: 'copy-then-open',
@@ -57,7 +58,7 @@ export const COPY: TargetRecord = {
 };
 
 /** The targets of the default `targets` option. */
-export const CORE_TARGETS: readonly TargetRecord[] = [CLAUDE, CLAUDE_CODE, COPY];
+export const CORE_TARGETS: readonly TargetRecord[] = [CLAUDE_TARGET, CLAUDE_CODE_TARGET, COPY_TARGET];
 
 /** The target with this id, or `undefined`. */
 export const findTarget = (id: string, targets: readonly Target[] = CORE_TARGETS): Target | undefined =>
@@ -76,4 +77,4 @@ export const buttonsForTargets = (
   }));
 
 /** The fixed buttons of the default `builtinButtons` option: With Claude AI, With Claude Code. */
-export const BUILTIN_BUTTONS: readonly DiscussionButton[] = buttonsForTargets([CLAUDE, CLAUDE_CODE]);
+export const BUILTIN_BUTTONS: readonly DiscussionButton[] = buttonsForTargets([CLAUDE_TARGET, CLAUDE_CODE_TARGET]);

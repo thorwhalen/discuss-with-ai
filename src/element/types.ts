@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /** Types of the element entry: the words of the interface, the element options and its events. */
 import type {
   ButtonEntry, ContentMode, DiscussOptions, DiscussResult, DiscussionPlan, PageInput,
@@ -36,7 +37,7 @@ export interface Labels {
   unavailable: string;
   /** `{reason}` is filled in. */
   storeError: string;
-  /** Shown instead of the model and effort fields when the target honours neither; `{target}` is filled in. */
+  /** Shown instead of the model and effort fields when the target honors neither; `{target}` is filled in. */
   chooseThere: string;
   /** What each kind of page data is called in the "leaves this page" line. */
   leaveWords: Record<string, string>;
@@ -45,7 +46,7 @@ export interface Labels {
 /** Everything an element can be given. Attributes cover the plain values; `options` carries the rest. */
 export interface ElementOptions extends DiscussOptions {
   variant?: ElementVariant;
-  /** Target ids to offer; makes one fixed button per id unless `builtinButtons` is given. */
+  /** Target ids to offer, resolved against `targets` (else every shipped target): the allowlist, and one fixed button per id unless `builtinButtons` is given. Default: the core's `CORE_TARGETS`, with Claude AI and Claude Code as the fixed buttons. */
   targetIds?: readonly string[];
   /** Button ids to show, in order. Default: every built-in, then every custom button. */
   buttonIds?: readonly string[];

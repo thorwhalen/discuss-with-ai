@@ -1,16 +1,17 @@
+// SPDX-License-Identifier: MIT
 /**
  * discuss-with-ai/schemas: hand-written JSON Schemas (draft 2020-12) of the three shipped
  * record types. `scripts/emit-schemas.mjs` writes them to `schemas/*.json`.
  */
 
-import { DISCUSSION_BUTTON_SCHEMA } from '../schema';
+import { DEFAULT_LIMITS } from '../defaults';
+import { BUTTON_SCHEMA, SCHEMA_BASE } from '../schema';
 
-const BASE = 'https://cdn.jsdelivr.net/npm/discuss-with-ai/schemas';
+const BASE = SCHEMA_BASE;
 const DRAFT = 'https://json-schema.org/draft/2020-12/schema';
 
 /** Schema of a `DiscussionButton` with the default limits: the core's own object, so there is one source of truth. */
-export const BUTTON_SCHEMA = DISCUSSION_BUTTON_SCHEMA;
-export { DISCUSSION_BUTTON_SCHEMA };
+export { BUTTON_SCHEMA };
 
 /** Schema of a `TargetRecord` (a function target's `send` is not part of it). */
 export const TARGET_SCHEMA = {
@@ -32,15 +33,15 @@ export const TARGET_SCHEMA = {
       type: 'object',
       additionalProperties: {
         type: 'object',
-        required: ['honoured'],
+        required: ['honored'],
         additionalProperties: false,
         properties: {
-          honoured: { enum: ['yes', 'app-only', 'no', 'unverified'] },
+          honored: { enum: ['yes', 'app-only', 'no', 'unverified'] },
           name: { type: 'string', pattern: '^[A-Za-z][A-Za-z0-9_-]*$' },
           values: { type: 'array', items: { type: 'string' } },
           note: { type: 'string' },
         },
-        if: { properties: { honoured: { enum: ['yes', 'app-only'] } } },
+        if: { properties: { honored: { enum: ['yes', 'app-only'] } } },
         then: { required: ['name'] },
       },
     },
@@ -67,9 +68,9 @@ export const PROMPT_TEMPLATE_SCHEMA = {
   additionalProperties: false,
   properties: {
     id: { type: 'string', pattern: '^[a-z][a-z0-9-]{0,31}$' },
-    name: { type: 'string', minLength: 1, maxLength: 24 },
+    name: { type: 'string', minLength: 1, maxLength: DEFAULT_LIMITS.maxNameLength },
     kind: { enum: ['prompt', 'snippet'] },
-    template: { type: 'string', minLength: 1, maxLength: 2000 },
+    template: { type: 'string', minLength: 1, maxLength: DEFAULT_LIMITS.maxPromptLength },
     description: { type: 'string' },
   },
 } as const;

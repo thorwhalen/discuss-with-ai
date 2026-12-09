@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * IIFE entry: `dist/discuss-with-ai.min.js` defines the global `DiscussWithAI` with every
  * export of every entry point, defines `<discuss-with-ai>` and mounts `[data-discuss-with-ai]`.
@@ -11,4 +12,4 @@ export * from './icon';
 export * from './element';
 export * from './auto';
 
-export const VERSION = '0.1.0';
+export { VERSION } from './version';

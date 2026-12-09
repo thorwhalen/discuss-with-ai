@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * discuss-with-ai/resolvers: source resolvers (seam 1) that point the AI at a better address
  * than the page itself. Use them together as `chainResolvers(githubRaw, markdownAlternate)`.

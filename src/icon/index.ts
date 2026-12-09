@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * discuss-with-ai/icon: the button icon as SVG strings (a speech bubble with a four-point
  * sparkle), identical to `assets/discuss-with-ai.svg` and `assets/discuss-with-ai-filled.svg`.

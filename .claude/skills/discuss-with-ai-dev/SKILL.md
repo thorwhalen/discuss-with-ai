@@ -11,7 +11,7 @@ Read `docs/design.md` (binding) and `AGENTS.md` first. Hard rules: no runtime de
 
 1. Edit `src/targets/index.ts` (core ones are in `src/targets-core.ts`). A record needs `id`, `label` (at most 19 characters), `kind`, `arrival`, `status`, `verifiedOn`; `template` with exactly one `{prompt}` for `prefill-url` and `copy-command`.
 2. `status` is `live-verified` only if you saw the prompt arrive in the product yourself; otherwise `documented` (an official doc says so, put it in `refs`) or `community`. `test/schemas.test.ts` pins the list of live-verified ids; change it only with evidence.
-3. State what each param really does: `honoured: yes | app-only | no | unverified`. Model and effort: do not claim `yes` for a web link.
+3. State what each param really does: `honored: yes | app-only | no | unverified`. Model and effort: do not claim `yes` for a web link.
 4. Set `verifiedOn` (today), `refs` (public URLs only), `caveat` if behaviour depends on sign-in.
 5. `npm run build` regenerates `schemas/*.json` and `skills/discuss-with-ai/references/targets.md`. Commit both.
 

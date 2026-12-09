@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * `deliver` carries a plan out: open a link, copy, share, or call a function target.
  * It makes no decisions. The click rule: copy, open, share and `send` are all started before

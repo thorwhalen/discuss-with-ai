@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * `discuss` is `prepare` then `deliver` in one call, and `createDiscussWithAI` applies one
  * set of options to all the core's functions. `discuss` keeps the click rule: when nothing in

@@ -1,7 +1,9 @@
+// SPDX-License-Identifier: MIT
 /**
  * discuss-with-ai/prompts: the v1 library of ready-made prompts and appendable snippets.
  * Data only; `{source}`, `{selection}` and `{lang}` are filled by the core's `renderTemplate`.
  */
+import { DEFAULT_PROMPT } from '../defaults.js';
 import type { PromptTemplate } from '../types.js';
 
 /** Whole prompts, one per button. Names are at most 16 characters. */
@@ -10,8 +12,7 @@ export const PROMPTS: readonly PromptTemplate[] = [
     id: 'ready',
     name: 'Ready',
     kind: 'prompt',
-    template:
-      'Read {source}. Then reply with one short sentence saying you are ready to discuss it, and wait for my question. Do not summarise it yet. If you cannot open it, say so and ask me to paste the text.',
+    template: DEFAULT_PROMPT,
     description: 'Open discussion: the default prompt.',
   },
   {

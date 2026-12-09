@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * discuss-with-ai/element: the `<discuss-with-ai>` custom element (panel, button and row
  * variants). Importing this module has no side effect; call `defineElement()` or `mount()`.

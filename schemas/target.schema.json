@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://cdn.jsdelivr.net/npm/discuss-with-ai/schemas/target.schema.json",
+  "$id": "https://cdn.jsdelivr.net/npm/discuss-with-ai@0/schemas/target.schema.json",
   "title": "Target",
   "description": "Where a prompt can be sent, how, what really arrives, and how that is known.",
   "type": "object",
@@ -55,11 +55,11 @@
       "additionalProperties": {
         "type": "object",
         "required": [
-          "honoured"
+          "honored"
         ],
         "additionalProperties": false,
         "properties": {
-          "honoured": {
+          "honored": {
             "enum": [
               "yes",
               "app-only",
@@ -83,7 +83,7 @@
         },
         "if": {
           "properties": {
-            "honoured": {
+            "honored": {
               "enum": [
                 "yes",
                 "app-only"

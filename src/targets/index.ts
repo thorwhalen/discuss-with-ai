@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * discuss-with-ai/targets: nine more target records beyond the three the core ships, and
  * `TARGETS` (all twelve, in design order). Every record's `status` and `verifiedOn` follow
@@ -5,7 +6,7 @@
  * live-verified unless observed on 2026-12-09.
  */
 import type { TargetRecord } from '../types.js';
-import { CLAUDE, CLAUDE_CODE, COPY } from '../targets-core.js';
+import { CLAUDE_TARGET, CLAUDE_CODE_TARGET, COPY_TARGET } from '../targets-core.js';
 
 const VERIFIED_ON = '2026-12-09';
 const DESKTOP_APP_REF = 'https://support.claude.com/en/articles/14729294-open-claude-desktop-with-a-link';
@@ -33,7 +34,7 @@ export const CLAUDE_CODE_DESKTOP: TargetRecord = {
   kind: 'prefill-url',
   template: 'claude://code/new?q={prompt}',
   arrival: 'prefill',
-  params: { folder: { honoured: 'yes', name: 'folder', note: 'An absolute path; a link with a folder triggers a trust dialog.' } },
+  params: { folder: { honored: 'yes', name: 'folder', note: 'An absolute path; a link with a folder triggers a trust dialog.' } },
   maxPromptChars: 14000,
   platforms: ['desktop'],
   needsInstall: true,
@@ -51,8 +52,8 @@ export const CLAUDE_CODE_TERMINAL: TargetRecord = {
   template: 'claude-cli://open?q={prompt}',
   arrival: 'prefill',
   params: {
-    cwd: { honoured: 'yes', name: 'cwd', note: 'An absolute path.' },
-    repo: { honoured: 'yes', name: 'repo', note: 'owner/name.' },
+    cwd: { honored: 'yes', name: 'cwd', note: 'An absolute path.' },
+    repo: { honored: 'yes', name: 'repo', note: 'owner/name.' },
   },
   maxPromptChars: 5000,
   platforms: ['desktop'],
@@ -87,9 +88,9 @@ export const CLAUDE_CODE_COMMAND: TargetRecord = {
   template: 'claude{flags} {prompt}',
   arrival: 'paste',
   params: {
-    model: { honoured: 'yes', name: 'model', values: ['sonnet', 'opus', 'haiku', 'fable'], note: 'An alias or a full model id.' },
+    model: { honored: 'yes', name: 'model', values: ['sonnet', 'opus', 'haiku', 'fable'], note: 'An alias or a full model id.' },
     effort: {
-      honoured: 'yes',
+      honored: 'yes',
       name: 'effort',
       values: ['low', 'medium', 'high', 'xhigh', 'max'],
       note: 'The levels depend on the model.',
@@ -112,12 +113,12 @@ export const CHATGPT: TargetRecord = {
   arrival: 'prefill',
   params: {
     'temporary-chat': {
-      honoured: 'yes',
+      honored: 'yes',
       name: 'temporary-chat',
       values: ['true'],
-      note: 'Honoured in a live check, 2026-12-09.',
+      note: 'Honored in a live check, 2026-12-09.',
     },
-    model: { honoured: 'unverified', note: 'Not verifiable in the composer in a live check, 2026-12-09.' },
+    model: { honored: 'unverified', note: 'Not verifiable in the composer in a live check, 2026-12-09.' },
   },
   vendor: 'openai',
   caveat: 'ChatGPT may send the prompt at once if you are signed out.',
@@ -164,9 +165,9 @@ export const SHARE: TargetRecord = {
 
 /** All twelve shipped targets, in design order. */
 export const TARGETS: readonly TargetRecord[] = [
-  CLAUDE,
-  CLAUDE_CODE,
-  COPY,
+  CLAUDE_TARGET,
+  CLAUDE_CODE_TARGET,
+  COPY_TARGET,
   CLAUDE_DESKTOP,
   CLAUDE_CODE_DESKTOP,
   CLAUDE_CODE_TERMINAL,
@@ -178,4 +179,4 @@ export const TARGETS: readonly TargetRecord[] = [
   SHARE,
 ];
 
-export { CLAUDE, CLAUDE_CODE, COPY };
+export { CLAUDE_TARGET, CLAUDE_CODE_TARGET, COPY_TARGET };

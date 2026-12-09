@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
 import { chainResolvers, currentPage, isLocalAddress, mainText } from '../src/source';
-import { CLAUDE } from '../src/targets-core';
+import { CLAUDE_TARGET } from '../src/targets-core';
 import type { PageEnv, PageSource } from '../src/types';
 
 const base: PageSource = { url: 'https://e.test/', source: 'https://e.test/', title: 'T', visibility: 'unknown' };
-const env = (document?: Document): PageEnv => ({ url: base.url, document, target: CLAUDE, button: null });
+const env = (document?: Document): PageEnv => ({ url: base.url, document, target: CLAUDE_TARGET, button: null });
 
 describe('isLocalAddress', () => {
   it.each([
@@ -17,11 +17,6 @@ describe('isLocalAddress', () => {
     'https://example.com/post', 'http://172.32.0.1/', 'http://172.15.0.1/', 'http://192.169.1.1/', 'http://11.0.0.1/',
     'https://localhost.example.com/', 'https://notlocal.com/', 'not a url', 'http://8.8.8.8/',
   ])('%s is not', (u) => expect(isLocalAddress(u)).toBe(false));
-  it('currentPage marks a local page private, and leaves a stated visibility alone', () => {
-    const local = { ...base, url: 'http://127.0.0.1:4173/p', source: 'http://127.0.0.1:4173/p' };
-    expect(currentPage(env(), local)).toEqual({ ...local, visibility: 'private' });
-    expect(currentPage(env(), { ...local, visibility: 'public' })).toMatchObject({ visibility: 'public' });
-  });
 });
 
 describe('resolvers', () => {

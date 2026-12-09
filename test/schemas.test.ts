@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
-import { DISCUSSION_BUTTON_SCHEMA, buttonSchema } from '../src/schema.js';
+import { buttonChecker } from '../src/schema.js';
+import { DEFAULT_LIMITS } from '../src/defaults.js';
 import { TARGETS } from '../src/targets/index.js';
 import { PROMPTS, SNIPPETS, withSnippets } from '../src/prompts/index.js';
 import { BUTTON_SCHEMA, PROMPT_TEMPLATE_SCHEMA, SCHEMA_FILES, TARGET_SCHEMA } from '../src/schemas/index.js';
@@ -40,7 +41,7 @@ describe('targets', () => {
     const ok = TARGETS[0] as TargetRecord;
     expect(target({ ...ok, extra: 1 })).toBe(false);
     expect(target({ ...ok, template: 'https://x' })).toBe(false);
-    expect(target({ ...ok, params: { model: { honoured: 'yes' } } })).toBe(false);
+    expect(target({ ...ok, params: { model: { honored: 'yes' } } })).toBe(false);
     const { template: _t, ...noTemplate } = ok;
     expect(target(noTemplate)).toBe(false);
   });
@@ -76,7 +77,7 @@ describe('button schema', () => {
   });
 });
 
-describe('buttonSchema() agrees with Ajv', () => {
+describe('buttonChecker() agrees with Ajv', () => {
   const good = { id: 'a1', name: 'Summarize', target: 'claude', prompt: 'Read {source}.' };
   const table: Array<[string, unknown]> = [
     ['valid', good],
@@ -95,7 +96,7 @@ describe('buttonSchema() agrees with Ajv', () => {
     ['not an object', 'nope'],
     ['array', []],
   ];
-  const checker = buttonSchema();
+  const checker = buttonChecker();
   it.each(table)('%s', (_label, input) => {
     expect(checker.safeParse(input).success).toBe(button(input));
   });
@@ -103,9 +104,14 @@ describe('buttonSchema() agrees with Ajv', () => {
     expect(button({ ...good, createdAt: 'yesterday' })).toBe(false);
     expect(button({ ...good, createdAt: '2026-12-09T10:00:00Z' })).toBe(true);
   });
-  it('is the same object the schemas entry exports', () => {
-    expect(BUTTON_SCHEMA).toBe(DISCUSSION_BUTTON_SCHEMA);
-    expect(BUTTON_SCHEMA).toEqual(checker.jsonSchema);
+  it('is the schema the schemas entry exports, with a major-versioned id', () => {
+    expect(BUTTON_SCHEMA).toBe(checker.jsonSchema);
+    expect(BUTTON_SCHEMA.$id).toBe('https://cdn.jsdelivr.net/npm/discuss-with-ai@0/schemas/discussion-button.schema.json');
+    for (const schema of Object.values(SCHEMA_FILES)) expect(schema.$id).toContain('discuss-with-ai@0/schemas/');
+  });
+  it('the prompt-template schema reads the default limits', () => {
+    expect(PROMPT_TEMPLATE_SCHEMA.properties.name.maxLength).toBe(DEFAULT_LIMITS.maxNameLength);
+    expect(PROMPT_TEMPLATE_SCHEMA.properties.template.maxLength).toBe(DEFAULT_LIMITS.maxPromptLength);
   });
 });
 

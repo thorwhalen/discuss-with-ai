@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * discuss-with-ai/auto: defines the element and mounts one in every `[data-discuss-with-ai]`
  * element, reading its other `data-*` attributes (`data-variant`, `data-targets`, ...).

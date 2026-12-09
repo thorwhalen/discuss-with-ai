@@ -6,7 +6,7 @@ Each seam is one keyword argument (`DiscussOptions`, or the `options` property o
 |---|---|---|---|
 | 1. Source | `source` | `currentPage` (the page's own address) | the AI should read a Markdown twin, a raw file, or text your server renders |
 | 2. Text | `extract` | `mainText` | the page needs Readability or Defuddle style extraction |
-| 3. Targets | `targets` | `CORE_TARGETS` (Claude AI, Claude Code, Copy prompt); the element defaults to all of `TARGETS` | you add a function target or limit what is offered |
+| 3. Targets | `targets` | `CORE_TARGETS` (Claude AI, Claude Code, Copy prompt); the element's `targets` attribute filters by id, resolved against all of `TARGETS`, and makes one fixed button per id | you add a function target or limit what is offered |
 | 4. Store | `store` | `createLocalStorageStore()` | buttons should follow the user across apps, or live on a server |
 | 5. Browser effects | `env` | the real `window` | tests, or a host that opens links itself |
 

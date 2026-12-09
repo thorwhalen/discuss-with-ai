@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * Defaults as data: the default prompt, limits, English messages and the storage key.
  * Plain options a host overrides through `DiscussOptions` (`limits`, `messages`), not seams.
@@ -39,6 +40,7 @@ export const MESSAGES: Messages = {
   warnTruncated: 'The page text was cut to {max} characters.',
   warnNeedsInstall: 'This only opens if {target} is installed on this device.',
   warnUnverified: 'This link format is not confirmed by {target} and may change.',
+  warnBroken: 'This link is broken, so the prompt is copied instead.',
   warnShareUnavailable: 'Sharing is not available here, so the prompt will be copied.',
   warnPlaceholder: 'The prompt still contains {names}.',
   sourcePhrase: 'the document above',

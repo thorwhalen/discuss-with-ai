@@ -1,5 +1,6 @@
+// SPDX-License-Identifier: MIT
 /**
- * The JSON Schema of a discussion button (draft 2020-12) and a Zod-shaped checker that
+ * The JSON Schema of a button (draft 2020-12) and a Zod-shaped checker that
  * interprets it: `type`, `required`, `minLength`, `maxLength` (code points) and `pattern`
  * (with the `u` flag) at the top level; `format` is ignored. The schema is the single source
  * of truth, so there is no second copy of the rules in code.
@@ -7,13 +8,17 @@
 import { limitsOf } from './defaults';
 import { DiscussError } from './errors';
 import type { DiscussionButton, Issue, Limits, RecordSchema } from './types';
+import { MAJOR } from './version';
+
+/** Where the schema files are published; the major version keeps an id stable across breaking changes. */
+export const SCHEMA_BASE = `https://cdn.jsdelivr.net/npm/discuss-with-ai@${MAJOR}/schemas`;
 
 /** The button schema as a plain object, with name and prompt lengths taken from `limits`. */
-export function discussionButtonSchema(limits?: Partial<Limits>): Record<string, unknown> {
+function buttonJsonSchema(limits?: Partial<Limits>): Record<string, unknown> {
   const l = limitsOf({ limits });
   return {
     $schema: 'https://json-schema.org/draft/2020-12/schema',
-    $id: 'https://cdn.jsdelivr.net/npm/discuss-with-ai/schemas/discussion-button.schema.json',
+    $id: `${SCHEMA_BASE}/discussion-button.schema.json`,
     title: 'DiscussionButton',
     description: 'A named discussion button: a target, a prompt template, and the model and effort wanted.',
     type: 'object',
@@ -31,8 +36,8 @@ export function discussionButtonSchema(limits?: Partial<Limits>): Record<string,
   };
 }
 
-/** The schema with the default limits. */
-export const DISCUSSION_BUTTON_SCHEMA = discussionButtonSchema();
+/** The button schema (draft 2020-12) with the default limits. */
+export const BUTTON_SCHEMA = buttonJsonSchema();
 
 interface PropSchema {
   type?: string;
@@ -52,8 +57,8 @@ function checkProp(value: unknown, s: PropSchema): string | undefined {
 }
 
 /** A Zod-shaped checker (`jsonSchema`, `safeParse`, `parse`) for buttons; extra fields are kept. */
-export function buttonSchema(limits?: Partial<Limits>): RecordSchema<DiscussionButton> {
-  const jsonSchema = discussionButtonSchema(limits);
+export function buttonChecker(limits?: Partial<Limits>): RecordSchema<DiscussionButton> {
+  const jsonSchema = limits ? buttonJsonSchema(limits) : BUTTON_SCHEMA;
   const props = jsonSchema.properties as Record<string, PropSchema>;
   const required = jsonSchema.required as string[];
   const safeParse: RecordSchema<DiscussionButton>['safeParse'] = (input) => {

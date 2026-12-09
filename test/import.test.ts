@@ -1,5 +1,8 @@
 /** The core imports in Node with no DOM, and its built file imports nothing. */
 import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
 
 describe('core import', () => {
@@ -29,5 +32,18 @@ describe('core import', () => {
       expect(code).not.toMatch(/\bimport\s*\(/);
     };
     walk('index.js');
+  });
+  it.skipIf(!existsSync('dist/discuss-with-ai.min.js'))('the IIFE global has exactly the exports of all entries together', async () => {
+    const entries = ['index', 'targets/index', 'resolvers/index', 'prompts/index', 'schemas/index', 'icon/index', 'element/index', 'auto'];
+    const union = new Set<string>();
+    for (const e of entries) {
+      const mod = await import(/* @vite-ignore */ pathToFileURL(resolve(`dist/${e}.js`)).href);
+      for (const k of Object.keys(mod)) union.add(k);
+    }
+    const global = runInNewContext(readFileSync('dist/discuss-with-ai.min.js', 'utf8') + ';DiscussWithAI') as Record<string, unknown>;
+    const keys = new Set(Object.keys(global));
+    keys.delete('VERSION');
+    expect([...keys].sort()).toEqual([...union].sort());
+    expect(typeof global.VERSION).toBe('string');
   });
 });

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * Building what a delivery carries: prefill links (`encodeURIComponent`, never `+`), shell
  * commands (POSIX single quotes), the scheme denylist and the length limits.

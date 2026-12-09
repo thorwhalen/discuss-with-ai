@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * Custom buttons: list (fixed buttons first, then valid stored ones), create, update, delete.
  * Stored data is checked on the way in and on the way out; invalid stored records are skipped,
@@ -6,17 +7,19 @@
 import { limitsOf } from './defaults';
 import { DiscussError } from './errors';
 import { stripInvisible } from './sanitize';
-import { buttonSchema } from './schema';
+import { buttonChecker } from './schema';
 import { defaultStore, newId } from './store';
-import { BUILTIN_BUTTONS, CORE_TARGETS, findTarget } from './targets-core';
+import { BUILTIN_BUTTONS, CORE_TARGETS, buttonsForTargets, findTarget } from './targets-core';
 import type { ButtonEntry, ButtonStore, DiscussionButton, DiscussOptions, NewButton } from './types';
 
-const builtinsOf = (o?: DiscussOptions) => o?.builtinButtons ?? BUILTIN_BUTTONS;
+/** The fixed buttons: `builtinButtons`, else one per `targets` when given, else Claude AI and Claude Code. */
+export const builtinsOf = (o?: DiscussOptions): readonly DiscussionButton[] =>
+  o?.builtinButtons ?? (o?.targets ? buttonsForTargets(o.targets) : BUILTIN_BUTTONS);
 const storeOf = (o?: DiscussOptions): ButtonStore => o?.store ?? defaultStore();
 
 /** The stored buttons that pass the schema, oldest first, then by name. */
 export async function storedButtons(options?: DiscussOptions): Promise<DiscussionButton[]> {
-  const schema = buttonSchema(options?.limits);
+  const schema = buttonChecker(options?.limits);
   const { data } = await storeOf(options).getList({});
   return data
     .filter((b) => schema.safeParse(b).success)
@@ -57,7 +60,7 @@ const tidy = <T extends { name?: string }>(b: T): T => (b.name === undefined ? b
 /** Validates and stores a new button (new id and `createdAt`); returns the stored record. */
 export async function createButton(input: NewButton, options?: DiscussOptions): Promise<DiscussionButton> {
   const limits = limitsOf(options);
-  const button = buttonSchema(options?.limits).parse(
+  const button = buttonChecker(options?.limits).parse(
     tidy({ ...input, id: input.id ?? newId(), createdAt: new Date().toISOString() }),
   );
   guardBuiltin(button.id, options);
@@ -79,7 +82,7 @@ export async function updateButton(
   if (!current) throw new DiscussError('unknown-button', `No button "${id}".`, { id });
   const { id: _ignored, ...rest } = patch;
   const clean = tidy(rest);
-  const merged = buttonSchema(options?.limits).parse({ ...current, ...clean });
+  const merged = buttonChecker(options?.limits).parse({ ...current, ...clean });
   await assertNameFree(merged.name, id, options);
   return storeOf(options).update(id, clean);
 }

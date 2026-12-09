@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * Text hygiene for prompts: invisible-character stripping (with the joiner rule), title
  * cleaning, and delimiting page text in tags whose closing tag it cannot forge.

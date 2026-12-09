@@ -30,7 +30,7 @@ Feasibility and verdict are for a generic embeddable button (any origin, no exte
 
 ## Main finding
 
-The strongest options split into three tiers. (1) A universal floor: clipboard copy plus an "open the app" link, with the payload carrying a Markdown URL and Markdown text. (2) Native handoffs that pre-fill but never send: Web Share on touch devices, `claude-cli://`, `claude://`, `https://claude.ai/code/new`, `vscode://anthropic.claude-code/open`. (3) Everything that tries to drive a browser agent, embed a vendor UI, or open a local server should be avoided. No documented link format carries model or effort for Claude surfaces; only the CLI flags do, so those settings can only be honoured by generating a command for the user to run [19][20][21][22][23].
+The strongest options split into three tiers. (1) A universal floor: clipboard copy plus an "open the app" link, with the payload carrying a Markdown URL and Markdown text. (2) Native handoffs that pre-fill but never send: Web Share on touch devices, `claude-cli://`, `claude://`, `https://claude.ai/code/new`, `vscode://anthropic.claude-code/open`. (3) Everything that tries to drive a browser agent, embed a vendor UI, or open a local server should be avoided. No documented link format carries model or effort for Claude surfaces; only the CLI flags do, so those settings can only be honored by generating a command for the user to run [19][20][21][22][23].
 
 ## 1. Clipboard with a handoff
 
@@ -69,7 +69,7 @@ Verdict: Web Share is an optional adapter, shown by default only when `navigator
 CLI [19]:
 - `claude "query"` starts an interactive session with an initial prompt. `claude -p "query"` is print mode: answer, then exit. `claude -c` continues the latest conversation in the directory. `claude -r "<session>" "query"` resumes by ID or name.
 - `--model` takes an alias (`sonnet`, `opus`, `haiku`, `fable`) or a full name. `--effort` takes `low`, `medium`, `high`, `xhigh`, `max` or `ultracode`; available levels depend on the model, and `ultracode` needs v2.1.203 or later. `--permission-mode` accepts `default`, `acceptEdits`, `plan`, `auto`, `dontAsk`, `bypassPermissions`. `--name` sets a display name. `--append-system-prompt` appends to the system prompt. `--add-dir` adds directories. `--cloud "task"` creates a cloud session (`--remote` is a deprecated alias).
-- Because the CLI is the only surface where model and effort are command-line flags, a "copy command" target is the way to honour model and effort. Build it with strict quoting, or pass only a fixed instruction plus a URL; never interpolate page text into a shell string.
+- Because the CLI is the only surface where model and effort are command-line flags, a "copy command" target is the way to honor model and effort. Build it with strict quoting, or pass only a fixed instruction plus a URL; never interpolate page text into a shell string.
 
 Custom URL scheme `claude-cli://` [20]:
 - Format: `claude-cli://open` plus optional `q` (prompt, maximum 5,000 characters, URL-encoded, `%0A` for newlines), `cwd` (absolute path; UNC paths and `..` rejected) and `repo` (GitHub `owner/name`; resolved to a clone Claude Code has seen; falls back to the home directory). `cwd` wins over `repo`.

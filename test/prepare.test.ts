@@ -4,7 +4,7 @@ import { DEFAULT_PROMPT } from '../src/defaults';
 import { prepare } from '../src/prepare';
 import { prepareMaybe } from '../src/prepare';
 import { chainResolvers } from '../src/source';
-import { CLAUDE, CLAUDE_CODE, COPY } from '../src/targets-core';
+import { CLAUDE_TARGET, CLAUDE_CODE_TARGET, COPY_TARGET } from '../src/targets-core';
 import type { DiscussOptions, PageSource, Target, TargetRecord } from '../src/types';
 import { fakeEnv, fakeStorage } from './helpers';
 import { createLocalStorageStore } from '../src/store';
@@ -17,8 +17,8 @@ const CMD: TargetRecord = {
   template: 'claude{flags} {prompt}',
   arrival: 'paste',
   params: {
-    model: { honoured: 'yes', name: 'model' },
-    effort: { honoured: 'yes', name: 'effort' },
+    model: { honored: 'yes', name: 'model' },
+    effort: { honored: 'yes', name: 'effort' },
   },
   status: 'documented',
   verifiedOn: '2026-12-09',
@@ -52,7 +52,7 @@ describe('prepare: golden values', () => {
   });
   it('warns that Claude AI ignores model', async () => {
     const plan = await prepare({ model: 'opus', page: PAGE });
-    expect(plan.options).toEqual([{ name: 'model', value: 'opus', honoured: 'no', sent: false }]);
+    expect(plan.options).toEqual([{ name: 'model', value: 'opus', honored: 'no', sent: false }]);
     expect(plan.warnings[0]).toEqual({
       code: 'param-not-sent',
       param: 'model',
@@ -62,7 +62,7 @@ describe('prepare: golden values', () => {
   it('sends an app-only option and warns', async () => {
     const plan = await prepare({ button: 'claude-code', model: 'claude-opus-4-1', page: PAGE });
     expect((plan.delivery as { url: string }).url).toContain('&model=claude-opus-4-1');
-    expect(plan.options[0]).toMatchObject({ honoured: 'app-only', sent: true });
+    expect(plan.options[0]).toMatchObject({ honored: 'app-only', sent: true });
     expect(plan.warnings.map((w) => w.code)).toEqual(['param-app-only', 'target-caveat']);
   });
 });
@@ -86,16 +86,16 @@ describe('prepare: errors', () => {
     await rejects(prepare({ button: 'ghost', page: PAGE }, { store }), 'unknown-button');
   });
   it('invalid-target: no {prompt}, two {prompt}, function without send', async () => {
-    const bad = (t: Partial<Target>): Target => ({ ...CLAUDE, ...t });
+    const bad = (t: Partial<Target>): Target => ({ ...CLAUDE_TARGET, ...t });
     await rejects(prepare({ target: bad({ template: 'https://x.test/' }), page: PAGE }), 'invalid-target');
     await rejects(prepare({ target: bad({ template: 'https://x.test/{prompt}{prompt}' }), page: PAGE }), 'invalid-target');
     await rejects(prepare({ target: bad({ kind: 'function', template: undefined }), page: PAGE }), 'invalid-target');
   });
   it('auto-send-refused', async () => {
-    await rejects(prepare({ target: { ...CLAUDE, arrival: 'auto-send' }, page: PAGE }), 'auto-send-refused');
+    await rejects(prepare({ target: { ...CLAUDE_TARGET, arrival: 'auto-send' }, page: PAGE }), 'auto-send-refused');
   });
   it('unsafe-url', async () => {
-    await rejects(prepare({ target: { ...CLAUDE, template: 'javascript:alert({prompt})' }, page: PAGE }), 'unsafe-url');
+    await rejects(prepare({ target: { ...CLAUDE_TARGET, template: 'javascript:alert({prompt})' }, page: PAGE }), 'unsafe-url');
   });
   it('no-selection and no-text', async () => {
     await rejects(prepare({ prompt: 'Explain {selection}', page: PAGE }), 'no-selection');
@@ -181,7 +181,7 @@ describe('prepare: warnings and leaves', () => {
     expect(b.warnings).toEqual([]);
   });
   it('needs-install, unverified-target, target-caveat', async () => {
-    const t: Target = { ...CLAUDE, id: 'x', needsInstall: true, status: 'community', caveat: 'Careful.' };
+    const t: Target = { ...CLAUDE_TARGET, id: 'x', needsInstall: true, status: 'community', caveat: 'Careful.' };
     const plan = await prepare({ target: t, page: PAGE });
     expect(plan.warnings.map((w) => w.code)).toEqual(['needs-install', 'unverified-target', 'target-caveat']);
     expect(plan.warnings[2]!.message).toBe('Careful.');
@@ -216,17 +216,17 @@ describe('prepare: delivery by kind', () => {
     expect(plan.warnings[0]!.message).toContain('Too long for a link');
   });
   it('falls back for a broken target with a caveat warning and no overflow warning', async () => {
-    const plan = await prepare({ target: { ...CLAUDE, status: 'broken' }, page: PAGE });
+    const plan = await prepare({ target: { ...CLAUDE_TARGET, status: 'broken' }, page: PAGE });
     expect(plan.delivery.kind).toBe('copy');
     expect(plan.warnings.map((w) => w.code)).toEqual(['target-caveat']);
   });
   it('copy-then-open and copy-only', async () => {
-    expect((await prepare({ target: COPY, page: PAGE })).delivery).toMatchObject({ kind: 'copy', what: 'prompt' });
-    const t: Target = { ...COPY, id: 'gemini', openUrl: 'https://gemini.google.com/app' };
+    expect((await prepare({ target: COPY_TARGET, page: PAGE })).delivery).toMatchObject({ kind: 'copy', what: 'prompt' });
+    const t: Target = { ...COPY_TARGET, id: 'gemini', openUrl: 'https://gemini.google.com/app' };
     expect((await prepare({ target: t, page: PAGE })).delivery).toMatchObject({ thenOpen: 'https://gemini.google.com/app' });
   });
   it('share, with and without a share sheet', async () => {
-    const share: Target = { ...COPY, id: 'share', kind: 'share', arrival: 'unknown' };
+    const share: Target = { ...COPY_TARGET, id: 'share', kind: 'share', arrival: 'unknown' };
     const withShare = await prepare({ target: share, page: PAGE }, { env: fakeEnv({ share: true }) });
     expect(withShare.delivery).toEqual({ kind: 'share', data: { title: 'A post', text: withShare.prompt } });
     const without = await prepare({ target: share, page: PAGE }, { env: fakeEnv() });
@@ -235,7 +235,7 @@ describe('prepare: delivery by kind', () => {
   });
   it('a function target gets every option and no option warnings', async () => {
     const send = () => {};
-    const t: Target = { ...COPY, id: 'mine', kind: 'function', arrival: 'unknown', send };
+    const t: Target = { ...COPY_TARGET, id: 'mine', kind: 'function', arrival: 'unknown', send };
     const plan = await prepare({ target: t, model: 'm', options: { x: 'y' }, page: PAGE });
     expect(plan.delivery).toEqual({ kind: 'function' });
     expect(plan.options.map((o) => o.name)).toEqual(['model', 'x']);
@@ -300,6 +300,11 @@ describe('prepare: resolvers and synchrony', () => {
 });
 
 describe('local pages', () => {
+  it('warns about a local page when a custom resolver builds on the base', async () => {
+    const page = { url: 'http://localhost:3000/post', title: 'T', text: 'body' };
+    const kept = await prepare({ page }, { source: (_e, b) => ({ ...b, title: 'mine' }) });
+    expect(kept.warnings.map((w) => w.code)).toContain('private-source');
+  });
   it('warns that a cloud target cannot open a localhost link, and not in text mode', async () => {
     const page = { url: 'http://localhost:3000/post', title: 'T', text: 'body' };
     const link = await prepare({ page });

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createButton, deleteButton, listButtons, updateButton } from '../src/buttons';
 import { createDiscussWithAI } from '../src/discuss';
 import { createLocalStorageStore } from '../src/store';
-import { buttonSchema } from '../src/schema';
+import { buttonChecker } from '../src/schema';
 import type { DiscussOptions } from '../src/types';
 import { fakeStorage } from './helpers';
 
@@ -85,7 +85,7 @@ describe('createButton', () => {
     await rejects(createButton({ ...input, name: 'one more' }, options), 'too-many-buttons');
     await createButton({ ...input, name: 'one more' }, { ...options, limits: { maxButtons: 21 } });
   });
-  it('honours limits for name length', async () => {
+  it('honors limits for name length', async () => {
     await createButton({ ...input, name: 'x'.repeat(30) }, { ...fresh().options, limits: { maxNameLength: 40 } });
   });
 });
@@ -141,8 +141,8 @@ describe('createDiscussWithAI', () => {
   });
 });
 
-describe('buttonSchema', () => {
-  const s = buttonSchema();
+describe('buttonChecker', () => {
+  const s = buttonChecker();
   it('exposes its JSON Schema', () => {
     expect(s.jsonSchema).toMatchObject({ title: 'DiscussionButton', required: ['id', 'name', 'target', 'prompt'] });
   });

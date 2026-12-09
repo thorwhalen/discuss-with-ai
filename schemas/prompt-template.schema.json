@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://cdn.jsdelivr.net/npm/discuss-with-ai/schemas/prompt-template.schema.json",
+  "$id": "https://cdn.jsdelivr.net/npm/discuss-with-ai@0/schemas/prompt-template.schema.json",
   "title": "PromptTemplate",
   "type": "object",
   "required": [

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * Prompt templates: `{name}` placeholders, names `[a-z][A-Za-z0-9_]*`, rendered in one pass
  * so a value that contains `{text}` is never expanded. `\{name}` is a literal `{name}`.

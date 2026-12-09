@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * `prepare`: turns the page and a button into a plan (final prompt, delivery, options,
  * what leaves the page, warnings). Reads the page, writes nothing, performs no effect.
@@ -5,14 +6,14 @@
  * The body is written once as `prepareMaybe`, which returns a plan or a promise of one and
  * stays synchronous when nothing in it is asynchronous (the click rule: see `discuss`).
  */
-import { storedButtons } from './buttons';
+import { builtinsOf, storedButtons } from './buttons';
 import { DEFAULT_PROMPT, limitsOf, messagesOf } from './defaults';
 import { browserEnv } from './deliver';
 import { DiscussError } from './errors';
 import { buildCommand, buildUrl, overLimit, type SentOption } from './link';
 import { cleanTitle, cutChars, stripInvisible, tagBlock } from './sanitize';
-import { currentPage, mainText } from './source';
-import { BUILTIN_BUTTONS, CORE_TARGETS, findTarget } from './targets-core';
+import { currentPage, isLocalAddress, mainText } from './source';
+import { CORE_TARGETS, findTarget } from './targets-core';
 import { renderTemplate, renderWith, templateVars } from './template';
 import type {
   Delivery,
@@ -52,7 +53,7 @@ function checkTarget(t: Target): Target {
 function findButton(request: DiscussRequest, options: DiscussOptions): Maybe<DiscussionButton | null> {
   const b = request.button;
   if (b && typeof b === 'object') return b;
-  const builtins = options.builtinButtons ?? BUILTIN_BUTTONS;
+  const builtins = builtinsOf(options);
   if (b === undefined) return builtins[0] ?? null;
   const fixed = builtins.find((x) => x.id === b);
   return (
@@ -76,9 +77,9 @@ function planOptions(request: DiscussRequest, button: DiscussionButton | null, t
   const params = target.params ?? {};
   const order = [...Object.keys(params), ...all.keys()].filter((n, i, a) => all.has(n) && a.indexOf(n) === i);
   return order.map((name) => {
-    const honoured = params[name]?.honoured ?? 'no';
-    const sent = LINKED.includes(target.kind) && (honoured === 'yes' || honoured === 'app-only') && !!params[name]?.name;
-    return { name, value: all.get(name) as string, honoured, sent };
+    const honored = params[name]?.honored ?? 'no';
+    const sent = LINKED.includes(target.kind) && (honored === 'yes' || honored === 'app-only') && !!params[name]?.name;
+    return { name, value: all.get(name) as string, honored, sent };
   });
 }
 
@@ -130,7 +131,7 @@ export function prepareMaybe(request: DiscussRequest = {}, options: DiscussOptio
     const url = page.url ?? globalThis.location?.href ?? fail('no-page', 'No page URL: pass page.url or run in a browser.');
     const env: PageEnv = { url, document, target, button };
     const lang = page.lang ?? document?.documentElement?.lang;
-    const base = { url, source: url, title: page.title ?? document?.title ?? '', visibility: 'unknown' as const, ...(lang ? { lang } : {}) };
+    const base = { url, source: url, title: page.title ?? document?.title ?? '', visibility: (isLocalAddress(url) ? 'private' : 'unknown') as 'private' | 'unknown', ...(lang ? { lang } : {}) };
     return andThen((options.source ?? currentPage)(env, base), (source) => {
       const content = request.content ?? 'link';
       const textMode = content === 'text';
@@ -178,8 +179,8 @@ export function prepareMaybe(request: DiscussRequest = {}, options: DiscussOptio
         const delivery = chooseDelivery(target, prompt, vars.title === 'untitled' ? '' : (vars.title as string), opts, options, warn);
         if (target.kind !== 'function') {
           for (const o of opts) {
-            if (o.honoured !== 'app-only' && !o.sent) warn('param-not-sent', 'warnParamNotSent', { param: o.name, value: o.value }, o.name);
-            if (o.honoured === 'app-only') warn('param-app-only', 'warnParamAppOnly', { param: o.name }, o.name);
+            if (o.honored !== 'app-only' && !o.sent) warn('param-not-sent', 'warnParamNotSent', { param: o.name, value: o.value }, o.name);
+            if (o.honored === 'app-only') warn('param-app-only', 'warnParamAppOnly', { param: o.name }, o.name);
           }
         }
         if (source.visibility === 'private' && !source.reachableBy?.includes(target.id) && prompt.includes(source.url) && target.kind !== 'function') {
@@ -188,7 +189,7 @@ export function prepareMaybe(request: DiscussRequest = {}, options: DiscussOptio
         if (target.needsInstall) warn('needs-install', 'warnNeedsInstall');
         if (target.status === 'community') warn('unverified-target', 'warnUnverified');
         if (target.caveat || target.status === 'broken') {
-          warnings.push({ code: 'target-caveat', message: target.caveat ?? 'This link is broken, so the prompt is copied instead.' });
+          warnings.push({ code: 'target-caveat', message: target.caveat ?? messages.warnBroken });
         }
         return { button, target, source, content, prompt, delivery, options: opts, leaves, warnings };
       });

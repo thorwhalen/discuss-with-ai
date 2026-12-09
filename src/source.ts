@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * The page as the core sees it: the identity resolver (`currentPage`), a way to chain
  * resolvers (synchronous when all are), and the default text extractor (`mainText`).
@@ -16,9 +17,8 @@ export function isLocalAddress(url: string): boolean {
   );
 }
 
-/** Seam 1 default: the page's own URL and title; an address a cloud AI cannot reach is marked private, so the plan warns. */
-export const currentPage: SourceResolver = (_env, base) =>
-  base.visibility === 'unknown' && isLocalAddress(base.url) ? { ...base, visibility: 'private' } : base;
+/** Seam 1 default: the page's own URL and title, as `prepare` read them (it marks an address a cloud AI cannot reach as private before any resolver runs). */
+export const currentPage: SourceResolver = (_env, base) => base;
 
 const isPromise = (v: unknown): v is Promise<unknown> => !!v && typeof (v as Promise<unknown>).then === 'function';
 

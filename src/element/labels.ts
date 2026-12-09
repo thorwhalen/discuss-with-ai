@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /** The English words of the element's interface. Override per element with `options.labels`. */
 import type { Labels } from './types';
 

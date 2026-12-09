@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * Seam 4, the button store. `createDocumentStore` is the list logic over any single JSON
  * value (`read`, `write`); the localStorage default is built on it, with an in-memory
@@ -112,6 +113,10 @@ export function localStorageDocument({ key = DEFAULT_STORAGE_KEY, storage }: Sto
 export const createLocalStorageStore = (options?: StorageOptions): ButtonStore =>
   createDocumentStore(localStorageDocument(options));
 
-let shared: ButtonStore | undefined;
-/** The store used when `options.store` is absent: one shared default, so the memory fallback keeps its list across calls. */
-export const defaultStore = (): ButtonStore => (shared ??= createLocalStorageStore());
+const shared = new Map<string, ButtonStore>();
+/** The store used when `options.store` is absent: one shared default per storage key, so the memory fallback keeps its list across calls. */
+export const defaultStore = (key: string = DEFAULT_STORAGE_KEY): ButtonStore => {
+  let s = shared.get(key);
+  if (!s) shared.set(key, (s = createLocalStorageStore({ key })));
+  return s;
+};

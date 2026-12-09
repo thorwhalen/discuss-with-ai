@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /** Tiny DOM helper. Text always goes through `textContent`, never `innerHTML`. */
 
 type Props = Record<string, unknown>;

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /** The Adjust view: one form over one draft, recomputing the plan as fields change. */
 import { fill, h } from './dom';
 import type { Labels } from './types';
@@ -81,7 +82,7 @@ export function adjustView(c: AdjustCtx) {
     actions);
 
   const tag = (span: HTMLElement, t: TargetRecord | undefined, key: string) => {
-    const hon = t?.params?.[key]?.honoured;
+    const hon = t?.params?.[key]?.honored;
     const sent = hon === 'yes' || hon === 'app-only';
     span.className = 'tag' + (sent ? ' s' : '');
     span.textContent = hon === 'app-only' ? L.appOnlyTag : sent ? L.sentTag : L.notSentTag;

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /** Shadow-DOM styles. Theme through `--dwa-*` custom properties and `::part()`; see DESIGN.md. */
 
 export const CSS = `

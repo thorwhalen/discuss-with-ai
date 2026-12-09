@@ -18,7 +18,7 @@ Every section below starts with the sentence you would say.
 <discuss-with-ai></discuss-with-ai>
 ```
 
-Attributes: `variant` (`panel` default, `button`, `row`), `targets` (comma-separated ids, default `claude,claude-code`), `label`, `icon-only`, `content` (`link` or `text`), `prompt`, `custom` (`off` hides stored buttons), `storage-key`. Pin a version in production: `unpkg.com/discuss-with-ai@0.1.0`.
+Attributes: `variant` (`panel` default, `button`, `row`), `targets` (comma-separated ids of the targets to offer, one fixed button each; default `claude,claude-code`), `label`, `icon-only`, `content` (`link` or `text`), `prompt`, `custom` (`off` hides stored buttons), `storage-key`. Pin a version in production: `https://unpkg.com/discuss-with-ai@0.1.0`.
 
 ## Add it with the element in a bundled app
 
@@ -47,7 +47,7 @@ button.onclick = async () => deliver(await prepare({ target: 'claude' }, { targe
 
 ## Choose targets
 
-"Offer Claude and ChatGPT." Set `targets="claude,chatgpt"` or pass `targets` in options. Shipped ids: `claude`, `claude-code`, `copy`, `claude-desktop`, `claude-code-desktop`, `claude-code-terminal`, `claude-code-vscode`, `claude-code-command`, `chatgpt`, `grok`, `gemini`, `share`. Read `references/targets.md` before promising anything: only some are live-verified, and model and effort are honoured only by the copied `claude` command (`claude-code-command`) and, for model, the Claude mobile app. The host's `targets` array is the allowlist; a stored button naming a target not in it is listed as unavailable.
+"Offer Claude and ChatGPT." Set `targets="claude,chatgpt"` (the ids filter the allowlist and make one fixed button each) or pass `targets` in options. Shipped ids: `claude`, `claude-code`, `copy`, `claude-desktop`, `claude-code-desktop`, `claude-code-terminal`, `claude-code-vscode`, `claude-code-command`, `chatgpt`, `grok`, `gemini`, `share`. Read `references/targets.md` before promising anything: only some are live-verified, and model and effort are honored only by the copied `claude` command (`claude-code-command`) and, for model, the Claude mobile app. The host's `targets` array (for the element, the listed ids) is the allowlist; a stored button naming a target not in it is listed as unavailable.
 
 ## Make the AI read a different source
 

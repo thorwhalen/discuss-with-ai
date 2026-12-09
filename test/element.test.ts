@@ -3,6 +3,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { autoInit } from '../src/auto';
 import { defineElement, mount, type DiscussWithAIElement } from '../src/element';
+import { CORE_TARGETS, listButtons } from '../src/index';
+import { TARGETS } from '../src/targets';
 import { fakeEnv } from './helpers';
 
 const tick = (ms = 20) => new Promise((r) => setTimeout(r, ms));
@@ -45,6 +47,22 @@ describe('element', () => {
   it('targets attribute selects the fixed buttons', async () => {
     const el = await make('<discuss-with-ai variant="row" targets="chatgpt" page-url="https://e.com/"></discuss-with-ai>', { store: store() });
     expect([...root(el).querySelectorAll('.b')].map((a) => a.textContent)).toEqual(['With ChatGPT']);
+  });
+
+  it('the targets attribute and headless listButtons agree on the fixed buttons', async () => {
+    const ids = ['claude', 'chatgpt', 'gemini', 'grok'];
+    const el = await make(`<discuss-with-ai variant="row" targets="${ids.join(',')}" page-url="https://e.com/"></discuss-with-ai>`, { store: store() });
+    const shown = [...root(el).querySelectorAll('.b')].map((a) => a.textContent);
+    const targets = ids.map((id) => TARGETS.find((t) => t.id === id)!);
+    const headless = (await listButtons({ targets, store: store() })).map((e) => e.button.name);
+    expect(shown).toEqual(headless);
+    expect(shown).toEqual(['With Claude AI', 'With ChatGPT', 'With Gemini', 'With Grok']);
+  });
+
+  it('with nothing listed, the allowlist is the core targets and the fixed buttons are the two Claude ones', async () => {
+    const el = await make('<discuss-with-ai variant="row" page-url="https://e.com/"></discuss-with-ai>', { store: store() });
+    expect([...root(el).querySelectorAll('.b')].map((a) => a.textContent)).toEqual(['With Claude AI', 'With Claude Code']);
+    expect((el as any)._targets().map((t: any) => t.id)).toEqual(CORE_TARGETS.map((t) => t.id));
   });
 
   it('custom=off shows no stored buttons and no editor', async () => {
@@ -133,7 +151,7 @@ describe('element', () => {
     expect(t.getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('adjust: not-sent tag from the target, no amber duplicate, one line when neither is honoured', async () => {
+  it('adjust: not-sent tag from the target, no amber duplicate, one line when neither is honored', async () => {
     const el = await make('<discuss-with-ai page-url="https://example.com/p"></discuss-with-ai>', { store: store(), env: fakeEnv() });
     el.show();
     await tick();

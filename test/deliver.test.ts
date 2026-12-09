@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { deliver } from '../src/deliver';
 import { discuss } from '../src/discuss';
 import { prepare } from '../src/prepare';
-import { CLAUDE, COPY } from '../src/targets-core';
+import { CLAUDE_TARGET, COPY_TARGET } from '../src/targets-core';
 import type { DiscussionPlan, Target } from '../src/types';
 import { fakeEnv } from './helpers';
 
@@ -21,7 +21,7 @@ describe('deliver', () => {
   });
   it('copies before it opens, and both happen before the first await', async () => {
     const env = fakeEnv();
-    const p = await plan({ ...COPY, id: 'g', openUrl: 'https://g.test/' });
+    const p = await plan({ ...COPY_TARGET, id: 'g', openUrl: 'https://g.test/' });
     const promise = deliver(p, { env });
     expect(env.calls).toEqual(['copy ' + p.prompt, 'open https://g.test/']); // already, before awaiting
     const r = await promise;
@@ -36,14 +36,14 @@ describe('deliver', () => {
   });
   it('a command says so', async () => {
     const cmd: Target = {
-      ...COPY, id: 'cmd', kind: 'copy-command', template: 'claude {prompt}',
+      ...COPY_TARGET, id: 'cmd', kind: 'copy-command', template: 'claude {prompt}',
     };
     const r = await deliver(await plan(cmd), { env: fakeEnv() });
     expect(r).toMatchObject({ status: 'copied', message: 'Command copied. Paste it into a terminal.' });
   });
   it('copy-failed when the product was opened', async () => {
     const env = fakeEnv({ copyFails: true });
-    const r = await deliver(await plan({ ...COPY, id: 'g', openUrl: 'https://g.test/' }), { env });
+    const r = await deliver(await plan({ ...COPY_TARGET, id: 'g', openUrl: 'https://g.test/' }), { env });
     expect(r.status).toBe('opened');
     expect(r.fallback).toBe('copy-failed');
     expect((r.error as Error).message).toBe('denied');
@@ -59,7 +59,7 @@ describe('deliver', () => {
     expect((await deliver(await plan('claude'), { env })).status).toBe('failed');
   });
   it('shares, cancels on AbortError, fails otherwise', async () => {
-    const share: Target = { ...COPY, id: 'share', kind: 'share', arrival: 'unknown' };
+    const share: Target = { ...COPY_TARGET, id: 'share', kind: 'share', arrival: 'unknown' };
     const mk = async (mode: true | 'abort' | 'fail') => {
       const env = fakeEnv({ share: mode });
       return deliver(await plan(share, {}, { env }), { env });
@@ -71,7 +71,7 @@ describe('deliver', () => {
   it('calls a function target synchronously with the payload', async () => {
     let seen: unknown;
     const send: Target['send'] = (payload) => void (seen = payload);
-    const t: Target = { ...COPY, id: 'mine', kind: 'function', arrival: 'unknown', send };
+    const t: Target = { ...COPY_TARGET, id: 'mine', kind: 'function', arrival: 'unknown', send };
     const env = fakeEnv();
     const p = await plan(t, { model: 'm' });
     const promise = deliver(p, { env });
@@ -79,7 +79,7 @@ describe('deliver', () => {
     expect(await promise).toMatchObject({ status: 'sent', message: 'Sent to Copy prompt.' });
   });
   it('a throwing send is failed; a lost send is not-deliverable', async () => {
-    const t: Target = { ...COPY, id: 'mine', kind: 'function', arrival: 'unknown', send: () => { throw new Error('boom'); } };
+    const t: Target = { ...COPY_TARGET, id: 'mine', kind: 'function', arrival: 'unknown', send: () => { throw new Error('boom'); } };
     const p = await plan(t);
     expect((await deliver(p, { env: fakeEnv() })).status).toBe('failed');
     const lost: DiscussionPlan = JSON.parse(JSON.stringify(p));
@@ -109,6 +109,6 @@ describe('discuss', () => {
     expect(env.calls).toHaveLength(1);
   });
   it('uses the claude target by default', async () => {
-    expect((await discuss({ page: PAGE }, { env: fakeEnv() })).plan.target.id).toBe(CLAUDE.id);
+    expect((await discuss({ page: PAGE }, { env: fakeEnv() })).plan.target.id).toBe(CLAUDE_TARGET.id);
   });
 });
