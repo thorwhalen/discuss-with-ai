@@ -1,0 +1,98 @@
+{
+  "name": "discuss-with-ai",
+  "version": "0.0.0",
+  "description": "A \"Discuss with AI\" button for any web page: opens Claude, ChatGPT and others with a prompt about the page.",
+  "license": "MIT",
+  "author": "Thor Whalen",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thorwhalen/discuss-with-ai.git"
+  },
+  "homepage": "https://github.com/thorwhalen/discuss-with-ai#readme",
+  "bugs": {
+    "url": "https://github.com/thorwhalen/discuss-with-ai/issues"
+  },
+  "keywords": [
+    "share",
+    "ai",
+    "claude",
+    "chatgpt",
+    "prompt",
+    "discuss",
+    "web-component"
+  ],
+  "sideEffects": [
+    "./dist/auto.js",
+    "./dist/discuss-with-ai.min.js"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./targets": {
+      "types": "./dist/targets/index.d.ts",
+      "import": "./dist/targets/index.js"
+    },
+    "./resolvers": {
+      "types": "./dist/resolvers/index.d.ts",
+      "import": "./dist/resolvers/index.js"
+    },
+    "./prompts": {
+      "types": "./dist/prompts/index.d.ts",
+      "import": "./dist/prompts/index.js"
+    },
+    "./schemas": {
+      "types": "./dist/schemas/index.d.ts",
+      "import": "./dist/schemas/index.js"
+    },
+    "./schemas/*.json": "./schemas/*.json",
+    "./icon": {
+      "types": "./dist/icon/index.d.ts",
+      "import": "./dist/icon/index.js"
+    },
+    "./icon.svg": "./assets/discuss-with-ai.svg",
+    "./icon-filled.svg": "./assets/discuss-with-ai-filled.svg",
+    "./element": {
+      "types": "./dist/element/index.d.ts",
+      "import": "./dist/element/index.js"
+    },
+    "./auto": {
+      "types": "./dist/auto.d.ts",
+      "import": "./dist/auto.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "unpkg": "./dist/discuss-with-ai.min.js",
+  "jsdelivr": "./dist/discuss-with-ai.min.js",
+  "files": [
+    "dist",
+    "schemas",
+    "skills",
+    "assets"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run --passWithNoTests",
+    "typecheck": "tsc --noEmit",
+    "size": "node scripts/size-budget.mjs",
+    "smoke": "npm run build && node scripts/smoke-node.mjs && playwright test e2e/smoke.spec.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "@zodal/store": "^0.2.6",
+    "@zodal/store-localstorage": "^0.2.0",
+    "ajv": "^8.20.0",
+    "happy-dom": "^21.0.4",
+    "tsup": "^8.5.1",
+    "typescript": "~5.9",
+    "vitest": "^3.2.7"
+  }
+}
