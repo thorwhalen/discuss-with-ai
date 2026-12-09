@@ -1,0 +1,32 @@
+/** The English words of the element's interface. Override per element with `options.labels`. */
+import type { Labels } from './types';
+
+export const LABELS: Readonly<Labels> = Object.freeze({
+  discuss: 'Discuss with AI',
+  panelTitle: 'Discuss this page',
+  close: 'Close',
+  adjust: 'Adjust',
+  target: 'Send to',
+  prompt: 'Prompt',
+  model: 'Model',
+  effort: 'Effort',
+  sentTag: 'sent',
+  appOnlyTag: 'app only',
+  notSentTag: 'not sent: choose it there yourself',
+  leaves: 'Leaves this page',
+  preview: 'What will be sent',
+  send: 'Send',
+  saveAsButton: 'Save as button…',
+  save: 'Save',
+  cancel: 'Back',
+  delete: 'Delete',
+  deleted: 'Button deleted.',
+  undo: 'Undo',
+  buttonName: 'Button name',
+  newButton: 'New button',
+  copyPrompt: 'Copy prompt',
+  sendText: 'Send the page text instead of a link',
+  notKept: 'These buttons will not be kept after you leave the page.',
+  unavailable: '{count} saved button(s) hidden: their destination is not offered here.',
+  storeError: 'Your saved buttons could not be read: {reason}',
+});

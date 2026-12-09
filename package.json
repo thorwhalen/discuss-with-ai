@@ -78,7 +78,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "tsup",
+    "build": "tsup && node scripts/emit-schemas.mjs && node scripts/emit-targets-md.mjs",
     "test": "vitest run --passWithNoTests",
     "typecheck": "tsc --noEmit",
     "size": "node scripts/size-budget.mjs",
