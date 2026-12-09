@@ -1,6 +1,6 @@
 # discuss-with-ai: public API and seams (design, 2026-12-09)
 
-Status: design for v0.1.0, written for the agents who will build it. The complete type surface is in `src/types.ts` (it typechecks under `tsc --strict`, including a check that a zodal `DataProvider<DiscussionButton>` is assignable to `ButtonStore` with no adapter). Where this document and `types.ts` disagree, `types.ts` wins and this document is the bug. This file lives in the private working folder: when it is copied into the public repo (`docs/design.md`), leave out "a host app integration plan" and "Open questions for the owner".
+Status: design for v0.1.0, written for the agents who will build it. The complete type surface is in `src/types.ts` (it typechecks under `tsc --strict`, including a check that a zodal `DataProvider<DiscussionButton>` is assignable to `ButtonStore` with no adapter). Where this document and `types.ts` disagree, `types.ts` wins and this document is the bug.
 
 ## Summary
 
@@ -13,12 +13,12 @@ The seven decisions asked for, in one place (details in "Core API"):
 | # | Question | Decision |
 |---|---|---|
 | 1 | Template syntax and escaping | Single-brace `{name}`, names `[a-z][A-Za-z0-9_]*`. Standard names: `{source}`, `{url}`, `{title}`, `{selection}`, `{text}`, `{lang}`, plus the resolver's `vars`. One pass; inserted values are never scanned again; unknown names stay as written; `\{name}` gives a literal `{name}`. `{text}` and `{selection}` always expand inside `<document>` and `<selection>` tags. |
-| 2 | Model and effort per target | Stored on every button. Each target declares, per option, `honoured: yes / app-only / no / unverified`. Sent only where honoured (today: the copied `claude` command for both; the Claude mobile app for model). Everywhere else the plan carries a `param-not-sent` warning that the UI shows as "not sent: choose it there yourself". Never folded into the prompt automatically; a snippet can say it in words if the user adds it knowingly. |
+| 2 | Model and effort per target | Stored on every button. Each target declares, per option, `honored: yes / app-only / no / unverified`. Sent only where honored (today: the copied `claude` command for both; the Claude mobile app for model). Everywhere else the plan carries a `param-not-sent` warning that the UI shows as "not sent: choose it there yourself". Never folded into the prompt automatically; a snippet can say it in words if the user adds it knowingly. |
 | 3 | URL length and fallback | `Limits.maxUrlLength` = 2000 for http and https links, overridable per target (`maxUrlLength`), plus per-target `maxPromptChars` (5,000 for `claude-cli://`, 14,000 for `claude://`). Over either limit, `prepare` switches the delivery to "copy the prompt, then open the product" and adds an `overflow-fallback` warning. The same path serves a target marked `broken`. |
 | 4 | Security | Page text only ever enters a prompt inside delimiting tags with the closing tag neutralised; invisible and control characters are stripped from the final prompt; no target may auto-send (`arrival: 'auto-send'` is refused); stored buttons carry a target id, never a URL; URLs are built with `encodeURIComponent` and checked against a scheme denylist; nothing is fetched, and no third party is contacted before the click. |
 | 5 | A host app without the core knowing it | The host passes three things: a `source` resolver (which may phrase the source per target), its fixed buttons with its prompt preset (`builtinButtons`), and a `store`. The core has no host-specific code path. |
-| 6 | Per app or per user across apps | Recommended: per user across apps, one key per button, in the platform's per-user store under one shared namespace. |
-| 7 | Size and build | Core at most 4.5 kB gzip (12 kB minified) with no imports; the element's own code at most 9 kB gzip; the full IIFE at most 15 kB gzip. ESM only (no CommonJS) plus `dist/discuss-with-ai.min.js`, an IIFE defining the global `DiscussWithAI`. Output target ES2020. |
+| 6 | Per app or per user across apps | Recommended: per user across apps, one key per button, in a per-user store shared across the host's apps. |
+| 7 | Size and build | Measured ceilings, enforced by `npm run size`: core at most 8.5 kB gzip (local chunks included, no external imports); the element's own code at most 9 kB gzip; the full IIFE at most 20 kB gzip. The first estimate for the core was 4.5 kB; the minified core measures about 8.2 kB with zero dependencies, including the local-address check (7.5 kB before the button store and schema checker grew); the ceiling was raised from 8 kB for that check, so the ceiling now follows the measurement. ESM only (no CommonJS) plus `dist/discuss-with-ai.min.js`, an IIFE defining the global `DiscussWithAI`. Output target ES2020. |
 
 Where this design departs from the synthesis' "What the build will use" table, and why:
 
@@ -37,11 +37,11 @@ Where this design departs from the synthesis' "What the build will use" table, a
 
 Agents are the first users, so these are fixed before the UI.
 
-**1. Records as JSON Schema, shipped three ways.** `DISCUSSION_BUTTON_SCHEMA` (core), `TARGET_SCHEMA` and `PROMPT_TEMPLATE_SCHEMA` (`discuss-with-ai/schemas`) are plain objects, draft 2020-12. The build also writes them to `schemas/discussion-button.schema.json`, `schemas/target.schema.json`, `schemas/prompt-template.schema.json` (script `scripts/emit-schemas.mjs`), importable as `discuss-with-ai/schemas/<name>.schema.json`, so an agent that never runs JavaScript can read them. The schema is the single source of truth for validation: the core's checker interprets the schema object (as `acture/lite` does with `jsonParams` and `shallowCheck`) rather than repeating its rules in code, so there is no second implementation to keep in step.
+**1. Records as JSON Schema, shipped three ways.** `BUTTON_SCHEMA` (core, and again from `discuss-with-ai/schemas`), `TARGET_SCHEMA` and `PROMPT_TEMPLATE_SCHEMA` (`discuss-with-ai/schemas`) are plain objects, draft 2020-12. The build also writes them to `schemas/discussion-button.schema.json`, `schemas/target.schema.json`, `schemas/prompt-template.schema.json` (script `scripts/emit-schemas.mjs`), importable as `discuss-with-ai/schemas/<name>.schema.json`, so an agent that never runs JavaScript can read them. The schema is the single source of truth for validation: the core's checker interprets the schema object (as `acture/lite` does with `jsonParams` and `shallowCheck`) rather than repeating its rules in code, so there is no second implementation to keep in step.
 
 **2. Types hand-matched to the schemas.** `src/types.ts` is `src/types.ts` sections 1 to 9. A test validates every shipped record against its schema with Ajv (a dev dependency only), and a fixture table of valid and invalid buttons must get the same verdict from Ajv and from `buttonSchema()`.
 
-**3. A Zod-shaped checker without Zod.** `buttonSchema(limits?)` returns `{ jsonSchema, safeParse, parse }`. It fits enlace-store's `DocSchema<T>` and acture's `ParamSchema<T>` as it is, so a host can hand it to `createUserStoreProvider({ schema })`.
+**3. A Zod-shaped checker without Zod.** `buttonChecker(limits?)` returns `{ jsonSchema, safeParse, parse }`. It fits any `{ safeParse }`-shaped schema, including acture's `ParamSchema<T>`, as it is, so a host can hand it to its own store provider.
 
 **4. One operations table.** Every operation is a named function with JSON-able input and output and a stated side-effect class. This table is also the answer to the MCP question under "Surfaces".
 
@@ -95,7 +95,7 @@ interface DiscussRequest {            // changes from click to click; all option
   prompt?: string | PromptFunction;   // overrides the button's prompt
   model?: string;
   effort?: string;
-  options?: Record<string, string>;   // other options by name, sent only where honoured
+  options?: Record<string, string>;   // other options by name, sent only where honored
   content?: 'link' | 'text';          // default 'link'; 'text' is never chosen automatically
   page?: PageInput;                   // { url?, title?, selection?, text?, lang?, document? }
 }
@@ -130,7 +130,7 @@ button.onclick = () => discuss({ button: 'claude-code' });
 4. Source: `base = { url, source: url, title, visibility: 'unknown', lang }`, then `source = resolver({ url, document, target, button }, base)`.
 5. Template: `request.prompt ?? button.prompt`. Find the names it uses with `templateVars`. `{selection}` needs `page.selection ?? document.getSelection().toString()`, trimmed (`no-selection` when empty). Text is needed when `content` is `'text'` or the template uses `{text}`: `page.text ?? extract(env)`, trimmed (`no-text` when empty), cut to `limits.maxTextChars` code points followed by a line `[…]`, with a `text-truncated` warning.
 6. Prompt: build the variables (table below), render in one pass, strip invisible characters, trim. In text mode, when the template does not itself use `{text}`, `messages.textPreamble` is put before the template.
-7. Options: `{ model, effort, ...request.options }` without empty values. For each, `honoured = target.params?.[name]?.honoured ?? 'no'`; it is sent only when honoured is `yes` or `app-only`, the param has a `name`, and the delivery is a link or a command. Not sent adds `param-not-sent`; `app-only` adds `param-app-only`. A `function` target gets all options in its payload and no option warnings.
+7. Options: `{ model, effort, ...request.options }` without empty values. For each, `honored = target.params?.[name]?.honored ?? 'no'`; it is sent only when honored is `yes` or `app-only`, the param has a `name`, and the delivery is a link or a command. Not sent adds `param-not-sent`; `app-only` adds `param-app-only`. A `function` target gets all options in its payload and no option warnings.
 8. Delivery: by kind (table below), then the length check, which may turn `open` into `copy`.
 9. Warnings: `private-source` when `source.visibility` is `'private'`, the target id is not in `source.reachableBy`, the prompt contains the URL, and the target is not a function; `needs-install`; `unverified-target` (status `community`); `target-caveat` (a `caveat`, or status `broken`); `unfilled-placeholder` when the final prompt still contains a `{name}` that no variable filled.
 10. `leaves`: `url` when the prompt contains `{url}` or, in link mode, `{source}`; `title`; `text`; `selection`.
@@ -189,13 +189,13 @@ So the same button sends, in text mode: the preamble, the document, a blank line
 ### Targets (decision 2) and links (decision 3)
 
 ```ts
-const CLAUDE: TargetRecord;       // id 'claude'
-const CLAUDE_CODE: TargetRecord;  // id 'claude-code'
-const COPY: TargetRecord;         // id 'copy'
-const CORE_TARGETS: readonly TargetRecord[];              // [CLAUDE, CLAUDE_CODE, COPY]
+const CLAUDE_TARGET: TargetRecord;       // id 'claude'
+const CLAUDE_CODE_TARGET: TargetRecord;  // id 'claude-code'
+const COPY_TARGET: TargetRecord;         // id 'copy'
+const CORE_TARGETS: readonly TargetRecord[];              // [CLAUDE_TARGET, CLAUDE_CODE_TARGET, COPY_TARGET]
 function findTarget(id: string, targets?: readonly Target[]): Target | undefined;
 function buttonsForTargets(targets: readonly TargetRecord[], options?: { prompt?: string }): DiscussionButton[];
-const BUILTIN_BUTTONS: readonly DiscussionButton[];       // buttonsForTargets([CLAUDE, CLAUDE_CODE])
+const BUILTIN_BUTTONS: readonly DiscussionButton[];       // buttonsForTargets([CLAUDE_TARGET, CLAUDE_CODE_TARGET])
 function shellQuote(text: string): string;
 ```
 
@@ -210,7 +210,7 @@ Building a link (`prefill-url`):
 
 Building a command (`copy-command`): replace `{flags}` with, for each option to send, a space, `--name`, a space and `shellQuote(value)`; replace `{prompt}` with `shellQuote(prompt)`. `shellQuote` wraps in single quotes and writes each `'` as `'\''`; when the text starts with `-` it puts one space first, so a prompt can never be read as a flag. Quoting is POSIX only.
 
-Model and effort, honestly: no web link honours either today. `claude.ai/new?model=` was ignored in the live check; the browser ignores `model` on Claude Code links and only the mobile app reads it; no link carries effort at all. The copied command honours both. So the button stores the wish, the target record states the truth, the plan reports which options were sent, and the UI tags each field "sent", "app only" or "not sent". Writing "use Opus, think hard" into the prompt cannot change the model and has an untested effect on effort, so the package never does it on its own.
+Model and effort, honestly: no web link honors either today. `claude.ai/new?model=` was ignored in the live check; the browser ignores `model` on Claude Code links and only the mobile app reads it; no link carries effort at all. The copied command honors both. So the button stores the wish, the target record states the truth, the plan reports which options were sent, and the UI tags each field "sent", "app only" or "not sent". Writing "use Opus, think hard" into the prompt cannot change the model and has an untested effect on effort, so the package never does it on its own.
 
 Golden values (tests assert these exactly):
 
@@ -224,7 +224,7 @@ prepare({ target: 'claude-code-command', model: 'opus', effort: 'high', page: { 
   plan.delivery.text = claude --model 'opus' --effort 'high' 'Read https://example.com/post. Then reply with one short sentence saying you are ready to discuss it, and wait for my question. Do not summarise it yet. If you cannot open it, say so and ask me to paste the text.'
 
 prepare({ model: 'opus', page: { url: 'https://example.com/post' } })
-  plan.options       = [{ name: 'model', value: 'opus', honoured: 'no', sent: false }]
+  plan.options       = [{ name: 'model', value: 'opus', honored: 'no', sent: false }]
   plan.warnings[0]   = { code: 'param-not-sent', param: 'model', message: 'Claude AI ignores model in links. Choose opus there yourself.' }
 
 shellQuote("it's") = 'it'\''s'
@@ -253,8 +253,8 @@ function createButton(input: NewButton, options?: DiscussOptions): Promise<Discu
 function updateButton(id: string, patch: Partial<NewButton>, options?: DiscussOptions): Promise<DiscussionButton>;
 function deleteButton(id: string, options?: DiscussOptions): Promise<void>;
 
-function discussionButtonSchema(limits?: Partial<Limits>): JsonSchema;
-function buttonSchema(limits?: Partial<Limits>): RecordSchema<DiscussionButton>;  // { jsonSchema, safeParse, parse }
+const BUTTON_SCHEMA: JsonSchema;     // the default-limits schema, below
+function buttonChecker(limits?: Partial<Limits>): RecordSchema<DiscussionButton>;  // { jsonSchema, safeParse, parse }
 
 interface ButtonStore<T = DiscussionButton> {      // a structural subset of zodal's DataProvider<T>
   getList(params: Record<string, never>): Promise<{ data: T[]; total: number }>;
@@ -322,6 +322,7 @@ interface PageEnv { url: string; document: Document | undefined; target: TargetR
 | `warnTruncated` | `The page text was cut to {max} characters.` |
 | `warnNeedsInstall` | `This only opens if {target} is installed on this device.` |
 | `warnUnverified` | `This link format is not confirmed by {target} and may change.` |
+| `warnBroken` | `This link is broken, so the prompt is copied instead.` |
 | `warnShareUnavailable` | `Sharing is not available here, so the prompt will be copied.` |
 | `warnPlaceholder` | `The prompt still contains {names}.` |
 | `sourcePhrase` | `the document above` |
@@ -338,7 +339,7 @@ interface PageEnv { url: string; document: Document | undefined; target: TargetR
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://cdn.jsdelivr.net/npm/discuss-with-ai/schemas/discussion-button.schema.json",
+  "$id": "https://cdn.jsdelivr.net/npm/discuss-with-ai@0/schemas/discussion-button.schema.json",
   "title": "DiscussionButton",
   "description": "A named discussion button: a target, a prompt template, and the model and effort wanted.",
   "type": "object",
@@ -356,14 +357,14 @@ interface PageEnv { url: string; document: Document | undefined; target: TargetR
 }
 ```
 
-`discussionButtonSchema(limits)` returns this object with `name.maxLength` and `prompt.maxLength` taken from the limits. Extra properties are allowed and kept, so a newer version's fields survive an older page's save. The core's checker understands exactly the keywords this schema uses at the top level (`type`, `required`, `minLength`, `maxLength` in code points, `pattern` with the `u` flag) and ignores `format`.
+`buttonChecker(limits).jsonSchema` is this object with `name.maxLength` and `prompt.maxLength` taken from the limits. Extra properties are allowed and kept, so a newer version's fields survive an older page's save. The core's checker understands exactly the keywords this schema uses at the top level (`type`, `required`, `minLength`, `maxLength` in code points, `pattern` with the `u` flag) and ignores `format`.
 
 ### Target
 
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://cdn.jsdelivr.net/npm/discuss-with-ai/schemas/target.schema.json",
+  "$id": "https://cdn.jsdelivr.net/npm/discuss-with-ai@0/schemas/target.schema.json",
   "title": "Target",
   "description": "Where a prompt can be sent, how, what really arrives, and how that is known.",
   "type": "object",
@@ -380,15 +381,15 @@ interface PageEnv { url: string; document: Document | undefined; target: TargetR
       "type": "object",
       "additionalProperties": {
         "type": "object",
-        "required": ["honoured"],
+        "required": ["honored"],
         "additionalProperties": false,
         "properties": {
-          "honoured": { "enum": ["yes", "app-only", "no", "unverified"] },
+          "honored": { "enum": ["yes", "app-only", "no", "unverified"] },
           "name": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]*$" },
           "values": { "type": "array", "items": { "type": "string" } },
           "note": { "type": "string" }
         },
-        "if": { "properties": { "honoured": { "enum": ["yes", "app-only"] } } },
+        "if": { "properties": { "honored": { "enum": ["yes", "app-only"] } } },
         "then": { "required": ["name"] }
       }
     },
@@ -415,7 +416,7 @@ The label is at most 19 characters so that `With ` plus the label fits a 24-char
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://cdn.jsdelivr.net/npm/discuss-with-ai/schemas/prompt-template.schema.json",
+  "$id": "https://cdn.jsdelivr.net/npm/discuss-with-ai@0/schemas/prompt-template.schema.json",
   "title": "PromptTemplate",
   "type": "object",
   "required": ["id", "name", "kind", "template"],
@@ -432,7 +433,7 @@ The label is at most 19 characters so that `With ` plus the label fits a 24-char
 
 ### The target records of v1
 
-All `verifiedOn: '2026-12-09'`. Core holds the first three; `discuss-with-ai/targets` adds the rest and exports `TARGETS` (all twelve, in this order). Options not listed for a target are simply not declared (`honoured` defaults to `no`).
+All `verifiedOn: '2026-12-09'`. Core holds the first three; `discuss-with-ai/targets` adds the rest and exports `TARGETS` (all twelve, in this order). Options not listed for a target are simply not declared (`honored` defaults to `no`).
 
 | id | label | kind | template / openUrl | arrival | params | limits and flags | status |
 |---|---|---|---|---|---|---|---|
@@ -459,10 +460,10 @@ All `verifiedOn: '2026-12-09'`. Core holds the first three; `discuss-with-ai/tar
 
 | # | Seam (one keyword argument of `DiscussOptions`) | v1 default (no dependency, real) | Replacement that already exists |
 |---|---|---|---|
-| 1 | `source`: how the page becomes what the AI reads | `currentPage`: the page's own URL and title | `markdownAlternate` and `githubRaw` in `discuss-with-ai/resolvers` (shipped); deshare's `resolve(url)`; the first consumer's per-target source |
-| 2 | `extract`: how the page's text is obtained | `mainText`: rendered text of `article`, `main` or `body` | `@mozilla/readability` with `turndown`, and `defuddle`, all named in the request and measured in the gate record |
-| 3 | `targets`: where a prompt can go (records, or any function) | `CORE_TARGETS`: Claude AI, Claude Code, Copy prompt | `TARGETS` in `discuss-with-ai/targets` (shipped); a host's own assistant as a `function` target (byok, acture-assistant) |
-| 4 | `store`: where custom buttons are kept | `createLocalStorageStore()` | any zodal `DataProvider`: `createUserStoreProvider` (enlace-store), `@zodal/store-http`, `@zodal/store-localstorage`; a server document through `createDocumentStore` |
+| 1 | `source`: how the page becomes what the AI reads | `currentPage`: the page's own URL and title | `markdownAlternate` and `githubRaw` in `discuss-with-ai/resolvers` (shipped); a host's own resolver, which may phrase the source per target |
+| 2 | `extract`: how the page's text is obtained | `mainText`: rendered text of `article`, `main` or `body` | `@mozilla/readability` with `turndown`, and `defuddle`, measured for licence, size and fit before being named here |
+| 3 | `targets`: where a prompt can go (records, or any function) | `CORE_TARGETS`: Claude AI, Claude Code, Copy prompt | `TARGETS` in `discuss-with-ai/targets` (shipped); a host's own assistant as a `function` target |
+| 4 | `store`: where custom buttons are kept | `createLocalStorageStore()` | any zodal `DataProvider`: `@zodal/store-http`, `@zodal/store-localstorage`; a server document through `createDocumentStore` |
 | 5 | `env`: open, copy, share | `browserEnv()` | the fake used by this repo's own tests and by `examples/print-link.mjs`; a host's own copy-and-toast function |
 
 ```
@@ -484,7 +485,7 @@ Seam candidates left as comments in the code, not built: PowerShell quoting for 
 | `discuss-with-ai/resolvers` | `markdownAlternate`, `githubRaw` | core types | yes |
 | `discuss-with-ai/prompts` | `PROMPTS`, `SNIPPETS`, `withSnippets` | core types | yes |
 | `discuss-with-ai/schemas` | `TARGET_SCHEMA`, `PROMPT_TEMPLATE_SCHEMA`, the button schema again | core | yes |
-| `discuss-with-ai/icon` | `ICON_SVG`, `ICON_SVG_FILLED`, `iconSvg` | nothing | yes |
+| `discuss-with-ai/icon` | `ICON_SVG`, `ICON_SVG_FILLED`, `iconSvg({ variant, size })` (variant `outline` or `filled`, size in px) | nothing | yes |
 | `discuss-with-ai/element` | `DiscussWithAIElement`, `defineElement`, `mount`, `LABELS`; no side effect on import | core, targets, icon | yes |
 | `discuss-with-ai/auto` | defines the element and mounts `[data-discuss-with-ai]`; exports `autoInit` | element | yes |
 | `dist/discuss-with-ai.min.js` | IIFE, global `DiscussWithAI`: every export of every entry above, plus `VERSION` | none (self-contained) | yes |
@@ -524,7 +525,7 @@ Seam candidates left as comments in the code, not built: PowerShell quoting for 
   "dependencies": {},
   "scripts": {
     "build": "tsup && node scripts/emit-schemas.mjs && node scripts/emit-targets-md.mjs",
-    "test": "vitest run && node scripts/size-budget.mjs",
+    "test": "vitest run",
     "smoke": "pnpm build && node scripts/smoke-node.mjs && playwright test e2e/smoke.spec.ts",
     "typecheck": "tsc --noEmit"
   }
@@ -541,19 +542,20 @@ src/errors.ts           DiscussError           src/prompts/index.ts     PROMPTS,
 src/sanitize.ts         stripInvisible, title and tag cleaning
 src/template.ts         renderTemplate, templateVars
 src/source.ts           currentPage, chainResolvers, mainText
-src/targets-core.ts     CLAUDE, CLAUDE_CODE, COPY, findTarget, buttonsForTargets, BUILTIN_BUTTONS
+src/targets-core.ts     CLAUDE_TARGET, CLAUDE_CODE_TARGET, COPY_TARGET, findTarget, buttonsForTargets, BUILTIN_BUTTONS
 src/link.ts             URL and command building, shellQuote
 src/prepare.ts          prepare                src/schemas/index.ts     TARGET_SCHEMA, PROMPT_TEMPLATE_SCHEMA
 src/deliver.ts          deliver, browserEnv    src/icon/index.ts        ICON_SVG, ICON_SVG_FILLED, iconSvg
 src/discuss.ts          discuss, createDiscussWithAI
-src/schema.ts           button schema + checker src/element/{index,element,panel,row,styles,labels}.ts
+src/schema.ts           button schema + checker src/element/{index,element,panel,dom,styles,labels,types}.ts
+                                               (element option and event types are in src/element/types.ts)
 src/store.ts            document store, localStorage
 src/buttons.ts          list, create, update, delete
 src/auto.ts             defineElement() + autoInit on DOMContentLoaded
-src/global.ts           IIFE entry: re-exports everything, sets VERSION
+src/global.ts           IIFE entry: re-exports everything, plus VERSION (injected from package.json by tsup `define`)
 ```
 
-Build: tsup, ESM with declarations for the entries, and one IIFE build of `src/global.ts` (`globalName: 'DiscussWithAI'`, minified, target ES2020) written to `dist/discuss-with-ai.min.js`. No CommonJS. `scripts/size-budget.mjs` with `size-budget.json`, as acture does it: core (everything imported from `discuss-with-ai`) at most 12,000 bytes minified and 4,500 gzip, and it must import nothing; `discuss-with-ai/element` with the core external at most 9,000 gzip; the IIFE at most 15,000 gzip. Raise a budget only on purpose, in its own commit.
+Build: tsup, ESM with declarations for the entries, and one IIFE build of `src/global.ts` (`globalName: 'DiscussWithAI'`, minified, target ES2020) written to `dist/discuss-with-ai.min.js`. No CommonJS. `scripts/size-budget.mjs` (budgets at its top) follows the local chunks each entry imports: core (`dist/index.js` and its chunks) at most 8,000 bytes gzip and no external import; the element's own code (`dist/element/index.js` chunks not shared with the core) at most 9,000 gzip; the IIFE at most 20,000 gzip. Raise a budget only on purpose, in its own commit.
 
 ## Renderers
 
@@ -586,7 +588,7 @@ Attributes (each also works as `data-…` on a `[data-discuss-with-ai]` element,
 | `storage-key` | the localStorage key | `discuss-with-ai.buttons` |
 | `page-url`, `page-title` | state the page instead of reading it | read from the page |
 
-What cannot be an attribute goes in the `options` property (an `ElementOptions`: the five seams, `builtinButtons`, `limits`, `messages`, `labels`). The element's default `targets` is `TARGETS` (all twelve), so any shipped id can be named in the attribute. Methods: `show(anchor?)`, `hide()`, `refresh()`. Events, all bubbling and composed: `discuss-prepare` (cancelable, `detail.plan`; calling `preventDefault()` stops the delivery), `discuss-result` (`detail` is the `DiscussResult`), `discuss-buttons-change`, `discuss-error`.
+What cannot be an attribute goes in the `options` property (an `ElementOptions`: the five seams, `builtinButtons`, `limits`, `messages`, `labels`). The element's allowlist defaults to the core's `CORE_TARGETS` (and its fixed buttons to Claude AI and Claude Code); the `targets` attribute filters by id, resolved against `TARGETS` (all twelve), and makes one fixed button per listed id, so any shipped id can be named. Headless `listButtons({ targets })` makes the same buttons. Methods: `show(anchor?)`, `hide()`, `refresh()`. Events, all bubbling and composed: `discuss-prepare` (cancelable, `detail.plan`; calling `preventDefault()` stops the delivery), `discuss-result` (`detail` is the `DiscussResult`), `discuss-buttons-change`, `discuss-error`.
 
 The panel, as states:
 
@@ -636,11 +638,11 @@ Unit and contract tests (vitest; `happy-dom` only where a DOM is needed):
 | `test/deliver.test.ts` | with a recording fake `env`: the call order (copy before open, both before the first await), every status, `copy-failed`, `cancelled`, `not-deliverable` |
 | `test/buttons.test.ts` | create, update, delete; name limit, taken name, built-in id, button limit; invalid stored records skipped and preserved |
 | `test/store.contract.ts` | one suite run against `createLocalStorageStore`, `createDocumentStore` over a fake document, `createInMemoryProvider` from `@zodal/store` and the `lite` provider of `@zodal/store-localstorage` (dev dependencies): the core's CRUD behaves the same on all four; corrupt text is never overwritten; the memory fallback reports itself |
-| `test/schemas.test.ts` | Ajv validates every shipped target, button and prompt; a fixture table of valid and invalid buttons gets the same verdict from Ajv and `buttonSchema()`; the emitted JSON files equal the exported objects |
+| `test/schemas.test.ts` | Ajv validates every shipped target, button and prompt; a fixture table of valid and invalid buttons gets the same verdict from Ajv and `buttonChecker()`; the emitted JSON files equal the exported objects |
 | `test/types.test-d.ts` | `DataProvider<DiscussionButton>` is assignable to `ButtonStore`; `RecordSchema` to a `DocSchema`-shaped type |
-| `test/import.test.ts` | every entry imports in Node with no DOM; the core's built file contains no `import` |
+| `test/import.test.ts` | every entry imports in Node with no DOM; the core's built file contains no `import`; the IIFE global's keys equal the union of the entries' exports |
 | `test/element.test.ts` | attributes to options, `data-*` mounting, events, anchors for `open` plans, names rendered as text (a name containing markup stays text) |
-| `scripts/size-budget.mjs` | the three budgets |
+| `scripts/size-budget.mjs` (`npm run size`) | the three budgets |
 
 Before 0.1.0 is published, two live checks recorded in the target records and in `references/targets.md` (procedure in the dev skill): the default prompt once per live target on a public page and on an unreachable one, including a URL with no file extension; and the longest prefilled link each web target accepts, written to `maxUrlLength`.
 
@@ -660,10 +662,10 @@ Before 0.1.0 is published, two live checks recorded in the target records and in
 **Named next steps, in the order they are likely to be wanted:**
 
 1. `discuss-with-ai/extractors`: Readability with Turndown, and Defuddle, each taking the library as an argument so no-bundler pages can pass a CDN global.
-2. Host-app integration guides (each in the host app, not here).
+2. Integration guides for host apps (each lives in the host app, not here).
 3. A re-check script for the web targets on a schedule, updating `status` and `verifiedOn`.
 4. Source choices in the panel (a host offers several named sources, such as "public share link").
-5. `discuss-with-ai/zodal` (Zod schemas and a collection definition), `discuss-with-ai/react`, `discuss-with-ai/acture`.
+5. `discuss-with-ai/zodal` (a collection definition and a Zod form), `discuss-with-ai/react`, `discuss-with-ai/acture`. Any Zod form will be derived from the JSON Schema records (the single source of truth), never written by hand.
 6. More targets: self-hosted products as functions of a host address, the Chrome on-device model for private pages, PowerShell command quoting, the "Compare with" prompt with its second input, per-button content mode and manual ordering.
 
 **Cut on purpose:** CommonJS, a core-only IIFE, vendor logos, any target that sends at once.

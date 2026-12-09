@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * discuss-with-ai: the complete public type surface (design of 2026-12-09, v0.1.0).
  *
@@ -39,7 +40,7 @@ export type TargetKind = 'prefill-url' | 'copy-then-open' | 'copy-command' | 'sh
 export type Arrival = 'prefill' | 'confirm-dialog' | 'paste' | 'auto-send' | 'unknown';
 
 /** Whether a target really uses a parameter that is passed to it. */
-export type Honoured = 'yes' | 'app-only' | 'no' | 'unverified';
+export type Honored = 'yes' | 'app-only' | 'no' | 'unverified';
 
 /** How a target record was established. `broken` records are delivered by copy, never by link. */
 export type TargetStatus = 'live-verified' | 'documented' | 'community' | 'broken';
@@ -47,10 +48,10 @@ export type TargetStatus = 'live-verified' | 'documented' | 'community' | 'broke
 /** One option a target may accept (`model`, `effort`, `temporary-chat`, `cwd`, ...). */
 export interface TargetParam {
   /** Sent only when `yes` or `app-only`; `no` and `unverified` are reported, never sent. */
-  honoured: Honoured;
+  honored: Honored;
   /**
    * The query-parameter name (`prefill-url`) or the flag name without dashes (`copy-command`).
-   * Required when `honoured` is `yes` or `app-only`.
+   * Required when `honored` is `yes` or `app-only`.
    */
   name?: string;
   /** Suggested values for a picker. Free text stays allowed. */
@@ -217,8 +218,8 @@ export interface PageEnv {
 }
 
 /**
- * Seam 1. Turns the page into a source. `base` is always `currentPage(env)` (or the previous
- * resolver's result in a chain); return it changed or unchanged. May be async, but an async
+ * Seam 1. Turns the page into a source. `base` is the page's URL and title, already marked private when
+ * the address is local (or the previous resolver's result in a chain); return it changed or unchanged. May be async, but an async
  * resolver means `prepare` must run before the click (see `discuss`).
  */
 export type SourceResolver = (env: PageEnv, base: PageSource) => PageSource | Promise<PageSource>;
@@ -283,7 +284,7 @@ export interface PlanWarning {
 export interface PlanOption {
   name: string;
   value: string;
-  honoured: Honoured;
+  honored: Honored;
   /** True when the value is in the URL or the command. */
   sent: boolean;
 }
@@ -351,7 +352,7 @@ export interface JsonDocument<T> {
   backend?: string;
 }
 
-/** A Zod-shaped checker without Zod. Fits enlace-store's `DocSchema<T>` and acture's `ParamSchema<T>`. */
+/** A Zod-shaped checker without Zod. Fits any `{ safeParse }`-shaped schema, including acture's `ParamSchema<T>`. */
 export interface RecordSchema<T> {
   /** The JSON Schema (draft 2020-12) this checker enforces. */
   readonly jsonSchema: Record<string, unknown>;
@@ -416,6 +417,7 @@ export interface Messages {
   warnTruncated: string;
   warnNeedsInstall: string;
   warnUnverified: string;
+  warnBroken: string;
   warnShareUnavailable: string;
   warnPlaceholder: string;
   /** The phrase `{source}` becomes in text mode. Default `the document above`. */
@@ -440,7 +442,7 @@ export interface DiscussRequest {
   model?: string;
   /** Overrides the button's effort. */
   effort?: string;
-  /** Other options by name (`temporary-chat`, `cwd`, `repo`, ...), sent only where the target honours them. */
+  /** Other options by name (`temporary-chat`, `cwd`, `repo`, ...), sent only where the target honors them. */
   options?: Record<string, string>;
   /** Default `link`. `text` is never chosen automatically. */
   content?: ContentMode;
@@ -484,14 +486,8 @@ export type DiscussErrorCode =
   | 'too-many-buttons'
   | 'store-corrupt';
 
-/** Every error the package throws on purpose. Errors from a host's store or resolver pass through unchanged. */
-export declare class DiscussError extends Error {
-  readonly name: 'DiscussError';
-  readonly code: DiscussErrorCode;
-  /** `invalid-button`: the issues. Otherwise whatever helps (`{ id }`, `{ url }`). */
-  readonly details?: unknown;
-  constructor(code: DiscussErrorCode, message: string, details?: unknown);
-}
+/** Every error the package throws on purpose; the class lives in `errors.ts`. */
+export type { DiscussError } from './errors';
 
 /** The core's functions with one set of options applied. */
 export interface DiscussWithAI {

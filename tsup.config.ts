@@ -1,4 +1,8 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'tsup';
+
+const { version } = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string };
+const define = { __VERSION__: JSON.stringify(version) };
 
 // ESM entries with declarations (mirrors the exports map), plus one minified IIFE (global DiscussWithAI).
 // Neither config cleans: they run in parallel, and dist/ is git-ignored.
@@ -19,6 +23,7 @@ export default defineConfig([
     sourcemap: true,
     splitting: true,
     target: 'es2020',
+    define,
   },
   {
     entry: { 'discuss-with-ai': 'src/global.ts' },
@@ -27,6 +32,7 @@ export default defineConfig([
     minify: true,
     target: 'es2020',
     dts: false,
+    define,
     outExtension: () => ({ js: '.min.js' }),
   },
 ]);

@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/discuss-with-ai@0/schemas/target.schema.json",
+  "title": "Target",
+  "description": "Where a prompt can be sent, how, what really arrives, and how that is known.",
+  "type": "object",
+  "required": [
+    "id",
+    "label",
+    "kind",
+    "arrival",
+    "status",
+    "verifiedOn"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,31}$"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 19
+    },
+    "kind": {
+      "enum": [
+        "prefill-url",
+        "copy-then-open",
+        "copy-command",
+        "share",
+        "function"
+      ]
+    },
+    "template": {
+      "type": "string",
+      "pattern": "\\{prompt\\}"
+    },
+    "openUrl": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://"
+    },
+    "arrival": {
+      "enum": [
+        "prefill",
+        "confirm-dialog",
+        "paste",
+        "auto-send",
+        "unknown"
+      ]
+    },
+    "params": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "honored"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "honored": {
+            "enum": [
+              "yes",
+              "app-only",
+              "no",
+              "unverified"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "if": {
+          "properties": {
+            "honored": {
+              "enum": [
+                "yes",
+                "app-only"
+              ]
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "name"
+          ]
+        }
+      }
+    },
+    "maxPromptChars": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "maxUrlLength": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "platforms": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "desktop",
+          "mobile"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "needsInstall": {
+      "type": "boolean"
+    },
+    "vendor": {
+      "type": "string"
+    },
+    "caveat": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "live-verified",
+        "documented",
+        "community",
+        "broken"
+      ]
+    },
+    "verifiedOn": {
+      "type": "string",
+      "format": "date"
+    },
+    "refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uri"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "prefill-url",
+              "copy-command"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "template"
+        ]
+      }
+    }
+  ]
+}

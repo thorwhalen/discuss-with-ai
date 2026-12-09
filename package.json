@@ -1,6 +1,6 @@
 {
   "name": "discuss-with-ai",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "A \"Discuss with AI\" button for any web page: opens Claude, ChatGPT and others with a prompt about the page.",
   "license": "MIT",
   "author": "Thor Whalen",
@@ -20,7 +20,15 @@
     "chatgpt",
     "prompt",
     "discuss",
-    "web-component"
+    "web-component",
+    "share-button",
+    "ask-ai",
+    "open-in-chatgpt",
+    "gemini",
+    "grok",
+    "llm",
+    "button",
+    "custom-element"
   ],
   "sideEffects": [
     "./dist/auto.js",
@@ -78,11 +86,12 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "tsup",
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsup && node scripts/emit-schemas.mjs && node scripts/emit-targets-md.mjs",
     "test": "vitest run --passWithNoTests",
     "typecheck": "tsc --noEmit",
     "size": "node scripts/size-budget.mjs",
-    "smoke": "npm run build && node scripts/smoke-node.mjs && playwright test e2e/smoke.spec.ts"
+    "smoke": "npm run build && node scripts/smoke-node.mjs && playwright test e2e/smoke.spec.ts",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build && npm run size"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
@@ -90,6 +99,7 @@
     "@zodal/store": "^0.2.6",
     "@zodal/store-localstorage": "^0.2.0",
     "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
     "happy-dom": "^21.0.4",
     "tsup": "^8.5.1",
     "typescript": "~5.9",
