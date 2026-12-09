@@ -46,11 +46,9 @@ const guardBuiltin = (id: string, options?: DiscussOptions) => {
   }
 };
 
-const nameKey = (name: string) => name.toLowerCase();
-
 async function assertNameFree(name: string, ownId: string | undefined, options?: DiscussOptions) {
   const taken = [...builtinsOf(options), ...(await storedButtons(options))].some(
-    (b) => b.id !== ownId && nameKey(b.name) === nameKey(name),
+    (b) => b.id !== ownId && b.name.toLowerCase() === name.toLowerCase(),
   );
   if (taken) throw new DiscussError('name-taken', `A button named "${name}" already exists.`, { name });
 }
@@ -59,14 +57,14 @@ const tidy = <T extends { name?: string }>(b: T): T => (b.name === undefined ? b
 
 /** Validates and stores a new button (new id and `createdAt`); returns the stored record. */
 export async function createButton(input: NewButton, options?: DiscussOptions): Promise<DiscussionButton> {
-  const limits = limitsOf(options);
+  const { maxButtons } = limitsOf(options);
   const button = buttonChecker(options?.limits).parse(
     tidy({ ...input, id: input.id ?? newId(), createdAt: new Date().toISOString() }),
   );
   guardBuiltin(button.id, options);
   await assertNameFree(button.name, undefined, options);
-  if ((await storedButtons(options)).length >= limits.maxButtons) {
-    throw new DiscussError('too-many-buttons', `At most ${limits.maxButtons} custom buttons.`, { max: limits.maxButtons });
+  if ((await storedButtons(options)).length >= maxButtons) {
+    throw new DiscussError('too-many-buttons', `At most ${maxButtons} custom buttons.`, { max: maxButtons });
   }
   return storeOf(options).create(button);
 }

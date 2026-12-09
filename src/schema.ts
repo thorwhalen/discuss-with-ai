@@ -47,8 +47,7 @@ interface PropSchema {
 }
 
 function checkProp(value: unknown, s: PropSchema): string | undefined {
-  if (s.type === 'string' && typeof value !== 'string') return 'must be a string';
-  if (typeof value !== 'string') return undefined;
+  if (typeof value !== 'string') return 'must be a string';  // every property of a button is a string
   const n = [...value].length;
   if (s.minLength !== undefined && n < s.minLength) return `must have at least ${s.minLength} characters`;
   if (s.maxLength !== undefined && n > s.maxLength) return `must have at most ${s.maxLength} characters`;

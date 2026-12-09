@@ -25,4 +25,6 @@ export { browserEnv, deliver } from './deliver';
 export { createDiscussWithAI, discuss } from './discuss';
 export { BUTTON_SCHEMA, buttonChecker } from './schema';
 export { createDocumentStore, createLocalStorageStore, localStorageDocument } from './store';
+export { copyButtons, withFallback } from './fallback';
+export type { CopyOptions, CopyResult, FallbackOptions, FallbackStore } from './fallback';
 export { createButton, deleteButton, listButtons, updateButton } from './buttons';

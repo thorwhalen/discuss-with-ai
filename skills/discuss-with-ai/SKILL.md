@@ -71,7 +71,7 @@ const options = { source: chainResolvers(githubRaw, markdownAlternate) };
 
 ## Keep custom buttons in another store
 
-"Store the buttons on our server." Pass `store`: anything shaped like a zodal `DataProvider` (`getList`, `create`, `update`, `delete`), or wrap one JSON document: `createDocumentStore({ read, write })`. See `examples/05-other-store.html`. Corrupt stored text is never overwritten; `status().backend === 'memory'` means nothing is kept. The seams are listed in [references/seams.md](references/seams.md).
+"Store the buttons on our server." Pass `store`: anything shaped like a zodal `DataProvider` (`getList`, `create`, `update`, `delete`), or wrap one JSON document: `createDocumentStore({ read, write })`. See `examples/05-other-store.html`. Corrupt stored text is never overwritten; `status().backend === 'memory'` means nothing is kept. To use a server store with a local fallback: `withFallback(server, local)` (falls back only on 401/404 from the probe; a network error or 5xx stays on the server and shows the panel's store notice; `await store.active()` says which). To bring local buttons up once: `copyButtons(local, server, { skipIds })` returns `{ copied, failed }`; record `copied` yourself and pass it back as `skipIds` so a partial failure retries the rest and a deletion on the server is not undone. It merges by id and never deletes. The seams are listed in [references/seams.md](references/seams.md).
 
 ## Add a function target
 

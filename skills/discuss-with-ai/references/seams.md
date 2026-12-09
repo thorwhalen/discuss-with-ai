@@ -10,6 +10,8 @@ Each seam is one keyword argument (`DiscussOptions`, or the `options` property o
 | 4. Store | `store` | `createLocalStorageStore()` | buttons should follow the user across apps, or live on a server |
 | 5. Browser effects | `env` | the real `window` | tests, or a host that opens links itself |
 
+Seam 4 helpers: `withFallback(primary, fallback, { isUnavailable? })` chooses by one probe of `primary.getList` (401/404 means unavailable; other errors stay on the primary and surface; `.active()` reports the choice), and `copyButtons(from, to, { skipIds? })` merges by id, never deleting, returning `{ copied, failed }`.
+
 Also: `builtinButtons` (the fixed buttons and their prompt), `limits`, `messages`.
 
 Not seams, on purpose: no `registerTarget()` (the registry is an array you pass), no auto-send target, no fetching by the package. Operations: `prepare`, `deliver`, `discuss`, `listButtons`, `createButton`, `updateButton`, `deleteButton`; each takes and returns JSON-able values except `deliver` (effect).

@@ -111,6 +111,20 @@ Build: ESM entries with types, plus one IIFE file (`dist/discuss-with-ai.min.js`
 
 Design and rationale: [docs/design.md](https://github.com/thorwhalen/discuss-with-ai/blob/main/docs/design.md) and [docs/research/](https://github.com/thorwhalen/discuss-with-ai/tree/main/docs/research) in the repository. Develop: `npm run typecheck && npm test && npm run build && npm run size && npm run smoke`.
 
+## Store
+
+Custom buttons live in a `ButtonStore` (`store` option; default: localStorage). Two headless helpers serve hosts that keep them on a server:
+
+```js
+import { withFallback, copyButtons, createLocalStorageStore } from 'discuss-with-ai';
+const local = createLocalStorageStore();
+const store = withFallback(serverStore, local);        // probes serverStore.getList once
+await store.active();                                   // 'primary' | 'fallback'
+const { copied, failed } = await copyButtons(local, serverStore, { skipIds: alreadyCopied });
+```
+
+`withFallback` falls back only when the primary says it is unavailable (by default an error whose `status` is 401 or 404, as `enlace-store` errors have; pass `isUnavailable` to change that). A network error, a 5xx or a CSRF refusal stays on the primary and reaches the panel's store notice, call by call (the probe is made once). `copyButtons` merges by id: it creates in the target each button whose id it lacks, counts a create refused as a duplicate (412, 409) as done, never updates or deletes, and returns the ids it settled and the ones that failed, so a host can record the first and retry the rest. The host owns the record of copied ids, and passes it back as `skipIds`, so a button deleted from the target is not brought back.
+
 ## License
 
 MIT. Not affiliated with or endorsed by Anthropic, OpenAI, Google or xAI; product names are their owners' trademarks.
