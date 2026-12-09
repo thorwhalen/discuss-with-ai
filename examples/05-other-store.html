@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discuss with AI: another store</title>
+<style>
+  body { font: 18px/1.6 Georgia, serif; max-width: 40rem; margin: 0 auto; padding: 1.5rem 1rem 6rem; color: #222; background: #fff; }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 .25rem; }
+  .bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: 0 0 1rem; font: 15px system-ui, sans-serif; }
+  pre { white-space: pre-wrap; font: 13px/1.4 ui-monospace, monospace; background: #f3f3f3; padding: .75rem; }
+  @media (prefers-color-scheme: dark) { body { background: #16171a; color: #e6e6e6 } pre { background: #222 } }
+</style>
+</head>
+<body>
+<h1>Why small tools last</h1>
+<div class="bar"><discuss-with-ai></discuss-with-ai></div>
+<p>Custom buttons are kept in a "server document" (below), not in localStorage. Create one and watch it appear:</p>
+<pre id="server">[]</pre>
+<script src="../dist/discuss-with-ai.min.js" defer></script>
+<script>
+  // Any JSON document will do: a server endpoint, a prefs section, an IndexedDB value.
+  // Here a fake one that is only a variable and a delay. Anything shaped like a zodal
+  // DataProvider (getList, create, update, delete) also fits as `store` directly.
+  let serverCopy = [];
+  const doc = {
+    backend: "fake-server",
+    read: async () => { await new Promise((r) => setTimeout(r, 30)); return structuredClone(serverCopy); },
+    write: async (value) => {
+      await new Promise((r) => setTimeout(r, 30));
+      serverCopy = structuredClone(value);
+      document.getElementById("server").textContent = JSON.stringify(serverCopy, null, 2);
+    },
+  };
+  addEventListener("DOMContentLoaded", () => {
+    document.querySelector("discuss-with-ai").options = {
+      store: DiscussWithAI.createDocumentStore(doc),
+    };
+  });
+</script>
+</body>
+</html>

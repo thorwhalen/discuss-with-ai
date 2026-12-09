@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discuss with AI: headless</title>
+<style>
+  body { font: 18px/1.6 Georgia, serif; max-width: 40rem; margin: 0 auto; padding: 1.5rem 1rem 6rem; color: #222; background: #fff; }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 .25rem; }
+  .bar { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1rem; font: 15px system-ui, sans-serif; }
+  .bar button { font: inherit; padding: .5rem .9rem; }
+  pre { white-space: pre-wrap; font: 13px/1.4 ui-monospace, monospace; background: #f3f3f3; padding: .75rem; }
+  @media (prefers-color-scheme: dark) { body { background: #16171a; color: #e6e6e6 } pre { background: #222 } }
+</style>
+</head>
+<body>
+<h1>Why small tools last</h1>
+<!-- The host's own buttons. No element, no panel: just prepare() and deliver(). -->
+<div class="bar">
+  <button id="claude" type="button">Ask Claude</button>
+  <button id="chatgpt" type="button">Ask ChatGPT</button>
+</div>
+<pre id="plan">Press a button: the plan is shown here, then delivered.</pre>
+<p>Most software is thrown away within a few years. The programs that survive tend to do one thing, keep their interface small, and avoid depending on anything that will not be there in ten years.</p>
+<script src="../dist/discuss-with-ai.min.js"></script>
+<script>
+  const { prepare, deliver, TARGETS } = DiscussWithAI;
+  for (const id of ["claude", "chatgpt"]) {
+    document.getElementById(id).addEventListener("click", async () => {
+      // 1. prepare: pure, returns data (the final prompt, the link, what leaves the page, warnings).
+      const plan = await prepare({ target: id }, { targets: TARGETS });
+      document.getElementById("plan").textContent = JSON.stringify(
+        { prompt: plan.prompt, delivery: plan.delivery, leaves: plan.leaves, warnings: plan.warnings }, null, 2);
+      // 2. deliver: the only step with an effect (opens a tab, copies, shares, or calls a function).
+      const result = await deliver(plan);
+      console.log(result.status, result.message);
+    });
+  }
+</script>
+</body>
+</html>

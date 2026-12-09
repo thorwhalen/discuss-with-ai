@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discuss with AI: a function target</title>
+<style>
+  body { font: 18px/1.6 Georgia, serif; max-width: 40rem; margin: 0 auto; padding: 1.5rem 1rem 6rem; color: #222; background: #fff; }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 .25rem; }
+  .bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: 0 0 1rem; font: 15px system-ui, sans-serif; }
+  #note { white-space: pre-wrap; font: 13px/1.4 ui-monospace, monospace; background: #f3f3f3; padding: .75rem; min-height: 3rem; }
+  @media (prefers-color-scheme: dark) { body { background: #16171a; color: #e6e6e6 } #note { background: #222 } }
+</style>
+</head>
+<body>
+<h1>Why small tools last</h1>
+<div class="bar"><discuss-with-ai variant="row" targets="claude,page-note"></discuss-with-ai></div>
+<p>The prompt sent to "Show here" lands in this box instead of leaving the page:</p>
+<div id="note" aria-live="polite"></div>
+<p>Most software is thrown away within a few years. The programs that survive tend to do one thing and keep their interface small.</p>
+<script src="../dist/discuss-with-ai.min.js" defer></script>
+<script>
+  // A function target: a record plus `send`. It runs inside the click, with the final prompt.
+  const pageNote = {
+    id: "page-note", label: "Show here", kind: "function", arrival: "paste",
+    status: "community", verifiedOn: "2026-12-09",
+    send: ({ prompt }) => { document.getElementById("note").textContent = prompt; },
+  };
+  addEventListener("DOMContentLoaded", () => {
+    document.querySelector("discuss-with-ai").options = {
+      targets: [...DiscussWithAI.TARGETS, pageNote],
+    };
+  });
+</script>
+</body>
+</html>
