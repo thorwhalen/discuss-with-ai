@@ -484,14 +484,8 @@ export type DiscussErrorCode =
   | 'too-many-buttons'
   | 'store-corrupt';
 
-/** Every error the package throws on purpose. Errors from a host's store or resolver pass through unchanged. */
-export declare class DiscussError extends Error {
-  readonly name: 'DiscussError';
-  readonly code: DiscussErrorCode;
-  /** `invalid-button`: the issues. Otherwise whatever helps (`{ id }`, `{ url }`). */
-  readonly details?: unknown;
-  constructor(code: DiscussErrorCode, message: string, details?: unknown);
-}
+/** Every error the package throws on purpose; the class lives in `errors.ts`. */
+export type { DiscussError } from './errors';
 
 /** The core's functions with one set of options applied. */
 export interface DiscussWithAI {

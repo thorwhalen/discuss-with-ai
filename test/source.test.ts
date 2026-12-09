@@ -1,0 +1,44 @@
+// @vitest-environment happy-dom
+import { describe, expect, it } from 'vitest';
+import { chainResolvers, currentPage, mainText } from '../src/source';
+import { CLAUDE } from '../src/targets-core';
+import type { PageEnv, PageSource } from '../src/types';
+
+const base: PageSource = { url: 'https://e.test/', source: 'https://e.test/', title: 'T', visibility: 'unknown' };
+const env = (document?: Document): PageEnv => ({ url: base.url, document, target: CLAUDE, button: null });
+
+describe('resolvers', () => {
+  it('currentPage returns base unchanged', () => {
+    expect(currentPage(env(), base)).toBe(base);
+  });
+  it('chainResolvers passes each result on, synchronously when all are', () => {
+    const r = chainResolvers((_e, b) => ({ ...b, source: 'a' }), (_e, b) => ({ ...b, title: b.source + '!' }));
+    expect(r(env(), base)).toEqual({ ...base, source: 'a', title: 'a!' });
+  });
+  it('an empty chain is the identity', () => {
+    expect(chainResolvers()(env(), base)).toBe(base);
+  });
+  it('an async member makes the rest wait', async () => {
+    const r = chainResolvers(async (_e, b) => ({ ...b, source: 'a' }), (_e, b) => ({ ...b, source: b.source + 'b' }));
+    expect(await r(env(), base)).toMatchObject({ source: 'ab' });
+  });
+});
+
+describe('mainText', () => {
+  const doc = (html: string) => {
+    document.body.innerHTML = html;
+    return document;
+  };
+  it('prefers article, then main, [role=main], body', () => {
+    expect(mainText(env(doc('<nav>n</nav><main>M</main><article>A</article>')))).toBe('A');
+    expect(mainText(env(doc('<nav>n</nav><main>M</main>')))).toBe('M');
+    expect(mainText(env(doc('<div role="main">R</div>')))).toBe('R');
+    expect(mainText(env(doc('<p>B</p>')))).toBe('B');
+  });
+  it('collapses three or more newlines to two', () => {
+    expect(mainText(env(doc('<article>a\n\n\n\nb</article>')))).toBe('a\n\nb');
+  });
+  it('is empty without a document', () => {
+    expect(mainText(env())).toBe('');
+  });
+});
