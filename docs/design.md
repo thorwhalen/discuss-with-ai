@@ -1,6 +1,6 @@
 # discuss-with-ai: public API and seams (design, 2026-12-09)
 
-Status: design for v0.1.0, written for the agents who will build it. The complete type surface is in `design/types.ts` (it typechecks under `tsc --strict`, including a check that a zodal `DataProvider<DiscussionButton>` is assignable to `ButtonStore` with no adapter). Where this document and `types.ts` disagree, `types.ts` wins and this document is the bug. This file lives in the private working folder: when it is copied into the public repo (`docs/design.md`), leave out "a host app integration plan" and "Open questions for the owner".
+Status: design for v0.1.0, written for the agents who will build it. The complete type surface is in `src/types.ts` (it typechecks under `tsc --strict`, including a check that a zodal `DataProvider<DiscussionButton>` is assignable to `ButtonStore` with no adapter). Where this document and `types.ts` disagree, `types.ts` wins and this document is the bug. This file lives in the private working folder: when it is copied into the public repo (`docs/design.md`), leave out "a host app integration plan" and "Open questions for the owner".
 
 ## Summary
 
@@ -39,7 +39,7 @@ Agents are the first users, so these are fixed before the UI.
 
 **1. Records as JSON Schema, shipped three ways.** `DISCUSSION_BUTTON_SCHEMA` (core), `TARGET_SCHEMA` and `PROMPT_TEMPLATE_SCHEMA` (`discuss-with-ai/schemas`) are plain objects, draft 2020-12. The build also writes them to `schemas/discussion-button.schema.json`, `schemas/target.schema.json`, `schemas/prompt-template.schema.json` (script `scripts/emit-schemas.mjs`), importable as `discuss-with-ai/schemas/<name>.schema.json`, so an agent that never runs JavaScript can read them. The schema is the single source of truth for validation: the core's checker interprets the schema object (as `acture/lite` does with `jsonParams` and `shallowCheck`) rather than repeating its rules in code, so there is no second implementation to keep in step.
 
-**2. Types hand-matched to the schemas.** `src/types.ts` is `design/types.ts` sections 1 to 9. A test validates every shipped record against its schema with Ajv (a dev dependency only), and a fixture table of valid and invalid buttons must get the same verdict from Ajv and from `buttonSchema()`.
+**2. Types hand-matched to the schemas.** `src/types.ts` is `src/types.ts` sections 1 to 9. A test validates every shipped record against its schema with Ajv (a dev dependency only), and a fixture table of valid and invalid buttons must get the same verdict from Ajv and from `buttonSchema()`.
 
 **3. A Zod-shaped checker without Zod.** `buttonSchema(limits?)` returns `{ jsonSchema, safeParse, parse }`. It fits enlace-store's `DocSchema<T>` and acture's `ParamSchema<T>` as it is, so a host can hand it to `createUserStoreProvider({ schema })`.
 
@@ -648,7 +648,7 @@ Before 0.1.0 is published, two live checks recorded in the target records and in
 
 **In v1 (0.1.0):** the core; the entries `targets`, `resolvers`, `prompts`, `schemas`, `icon`, `element`, `auto`; the IIFE; the three JSON Schema files; the shipped skill with its three references; the dev skill; the seven examples; a README that opens with the script-tag snippet and a screenshot, then the three variants, then targets with their honesty table, then seams; size budgets; the smoke command; the two live checks.
 
-**Work packages**, parallel once `src/types.ts` is in place (copy `design/types.ts` sections 1 to 9 first, in its own commit):
+**Work packages**, parallel once `src/types.ts` is in place (copy `src/types.ts` sections 1 to 9 first, in its own commit):
 
 | Package | Modules | Depends on |
 |---|---|---|
