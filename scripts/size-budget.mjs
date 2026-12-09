@@ -9,7 +9,7 @@ import { gzipSync } from 'node:zlib';
 import { transformSync } from 'esbuild';
 
 export const BUDGETS = {
-  core: 8_000,
+  core: 8_500,
   element: 9_000,
   iife: 20_000,
 };

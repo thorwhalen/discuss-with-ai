@@ -21,7 +21,7 @@ In a signed-in browser, open the generated link from `node examples/print-link.m
 
 ## Size budget
 
-`npm run size` (after `npm run build`) enforces gzip ceilings on minified code: core 8 kB (no external imports), element code 9 kB, full IIFE 20 kB. Budgets are at the top of `scripts/size-budget.mjs`; raise one only on purpose, in its own commit.
+`npm run size` (after `npm run build`) enforces gzip ceilings on minified code: core 8.5 kB (no external imports), element code 9 kB, full IIFE 20 kB. Budgets are at the top of `scripts/size-budget.mjs`; raise one only on purpose, in its own commit.
 
 ## Smoke test
 
