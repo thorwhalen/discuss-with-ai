@@ -3,28 +3,14 @@
  * record types. `scripts/emit-schemas.mjs` writes them to `schemas/*.json`.
  */
 
+import { DISCUSSION_BUTTON_SCHEMA } from '../schema';
+
 const BASE = 'https://cdn.jsdelivr.net/npm/discuss-with-ai/schemas';
 const DRAFT = 'https://json-schema.org/draft/2020-12/schema';
 
-/** Schema of a `DiscussionButton` with the default limits (name 24, prompt 2000). Extra fields are allowed. */
-export const BUTTON_SCHEMA = {
-  $schema: DRAFT,
-  $id: `${BASE}/discussion-button.schema.json`,
-  title: 'DiscussionButton',
-  description: 'A named discussion button: a target, a prompt template, and the model and effort wanted.',
-  type: 'object',
-  required: ['id', 'name', 'target', 'prompt'],
-  additionalProperties: true,
-  properties: {
-    id: { type: 'string', pattern: '^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$' },
-    name: { type: 'string', minLength: 1, maxLength: 24, pattern: '^[^\\n\\r\\t]*$' },
-    target: { type: 'string', pattern: '^[a-z][a-z0-9-]{0,31}$' },
-    prompt: { type: 'string', minLength: 1, maxLength: 2000 },
-    model: { type: 'string', pattern: '^[A-Za-z0-9][A-Za-z0-9._:\\[\\]-]{0,63}$' },
-    effort: { type: 'string', pattern: '^[a-z][a-z0-9-]{0,23}$' },
-    createdAt: { type: 'string', format: 'date-time' },
-  },
-} as const;
+/** Schema of a `DiscussionButton` with the default limits: the core's own object, so there is one source of truth. */
+export const BUTTON_SCHEMA = DISCUSSION_BUTTON_SCHEMA;
+export { DISCUSSION_BUTTON_SCHEMA };
 
 /** Schema of a `TargetRecord` (a function target's `send` is not part of it). */
 export const TARGET_SCHEMA = {

@@ -2,6 +2,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import Ajv2020 from 'ajv/dist/2020.js';
+import addFormats from 'ajv-formats';
+import { DISCUSSION_BUTTON_SCHEMA, buttonSchema } from '../src/schema.js';
 import { TARGETS } from '../src/targets/index.js';
 import { PROMPTS, SNIPPETS, withSnippets } from '../src/prompts/index.js';
 import { BUTTON_SCHEMA, PROMPT_TEMPLATE_SCHEMA, SCHEMA_FILES, TARGET_SCHEMA } from '../src/schemas/index.js';
@@ -9,7 +11,8 @@ import { ICON_SVG, ICON_SVG_FILLED, iconSvg } from '../src/icon/index.js';
 import { githubRaw, markdownAlternate } from '../src/resolvers/index.js';
 import type { PageEnv, PageSource, TargetRecord } from '../src/types.js';
 
-const ajv = new Ajv2020({ strict: false, allErrors: true, validateFormats: false });
+const ajv = new Ajv2020({ strict: false, allErrors: true });
+addFormats(ajv);
 const target = ajv.compile(TARGET_SCHEMA);
 const prompt = ajv.compile(PROMPT_TEMPLATE_SCHEMA);
 const button = ajv.compile(BUTTON_SCHEMA);
@@ -70,6 +73,39 @@ describe('button schema', () => {
       { ...good, id: '-a' }, { ...good, target: 'Claude' }, { ...good, prompt: '' },
       { ...good, effort: 'High' }, { ...good, model: '!' },
     ]) expect(button(bad)).toBe(false);
+  });
+});
+
+describe('buttonSchema() agrees with Ajv', () => {
+  const good = { id: 'a1', name: 'Summarize', target: 'claude', prompt: 'Read {source}.' };
+  const table: Array<[string, unknown]> = [
+    ['valid', good],
+    ['extra fields', { ...good, model: 'opus', effort: 'high', future: 1 }],
+    ['astral name at the limit', { ...good, name: '\u{1F600}'.repeat(24) }],
+    ['astral name over the limit', { ...good, name: '\u{1F600}'.repeat(25) }],
+    ['missing prompt', { id: 'a', name: 'n', target: 'claude' }],
+    ['empty name', { ...good, name: '' }],
+    ['name with newline', { ...good, name: 'a\nb' }],
+    ['id with leading dash', { ...good, id: '-a' }],
+    ['target upper case', { ...good, target: 'Claude' }],
+    ['prompt too long', { ...good, prompt: 'x'.repeat(2001) }],
+    ['effort upper case', { ...good, effort: 'High' }],
+    ['model with bad start', { ...good, model: '!x' }],
+    ['name not a string', { ...good, name: 5 }],
+    ['not an object', 'nope'],
+    ['array', []],
+  ];
+  const checker = buttonSchema();
+  it.each(table)('%s', (_label, input) => {
+    expect(checker.safeParse(input).success).toBe(button(input));
+  });
+  it('Ajv enforces formats the checker leaves out', () => {
+    expect(button({ ...good, createdAt: 'yesterday' })).toBe(false);
+    expect(button({ ...good, createdAt: '2026-12-09T10:00:00Z' })).toBe(true);
+  });
+  it('is the same object the schemas entry exports', () => {
+    expect(BUTTON_SCHEMA).toBe(DISCUSSION_BUTTON_SCHEMA);
+    expect(BUTTON_SCHEMA).toEqual(checker.jsonSchema);
   });
 });
 

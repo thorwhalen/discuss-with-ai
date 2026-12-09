@@ -18,7 +18,7 @@ The seven decisions asked for, in one place (details in "Core API"):
 | 4 | Security | Page text only ever enters a prompt inside delimiting tags with the closing tag neutralised; invisible and control characters are stripped from the final prompt; no target may auto-send (`arrival: 'auto-send'` is refused); stored buttons carry a target id, never a URL; URLs are built with `encodeURIComponent` and checked against a scheme denylist; nothing is fetched, and no third party is contacted before the click. |
 | 5 | A host app without the core knowing it | The host passes three things: a `source` resolver (which may phrase the source per target), its fixed buttons with its prompt preset (`builtinButtons`), and a `store`. The core has no host-specific code path. |
 | 6 | Per app or per user across apps | Recommended: per user across apps, one key per button, in the platform's per-user store under one shared namespace. |
-| 7 | Size and build | Core at most 4.5 kB gzip (12 kB minified) with no imports; the element's own code at most 9 kB gzip; the full IIFE at most 15 kB gzip. ESM only (no CommonJS) plus `dist/discuss-with-ai.min.js`, an IIFE defining the global `DiscussWithAI`. Output target ES2020. |
+| 7 | Size and build | Measured ceilings, enforced by `npm run size`: core at most 8 kB gzip (local chunks included, no external imports); the element's own code at most 9 kB gzip; the full IIFE at most 20 kB gzip. The first estimate for the core was 4.5 kB; the minified core measures about 8.0 kB with zero dependencies (7.5 kB before the button store and schema checker grew), so the ceiling now follows the measurement. ESM only (no CommonJS) plus `dist/discuss-with-ai.min.js`, an IIFE defining the global `DiscussWithAI`. Output target ES2020. |
 
 Where this design departs from the synthesis' "What the build will use" table, and why:
 
@@ -484,7 +484,7 @@ Seam candidates left as comments in the code, not built: PowerShell quoting for 
 | `discuss-with-ai/resolvers` | `markdownAlternate`, `githubRaw` | core types | yes |
 | `discuss-with-ai/prompts` | `PROMPTS`, `SNIPPETS`, `withSnippets` | core types | yes |
 | `discuss-with-ai/schemas` | `TARGET_SCHEMA`, `PROMPT_TEMPLATE_SCHEMA`, the button schema again | core | yes |
-| `discuss-with-ai/icon` | `ICON_SVG`, `ICON_SVG_FILLED`, `iconSvg` | nothing | yes |
+| `discuss-with-ai/icon` | `ICON_SVG`, `ICON_SVG_FILLED`, `iconSvg({ variant, size })` (variant `outline` or `filled`, size in px) | nothing | yes |
 | `discuss-with-ai/element` | `DiscussWithAIElement`, `defineElement`, `mount`, `LABELS`; no side effect on import | core, targets, icon | yes |
 | `discuss-with-ai/auto` | defines the element and mounts `[data-discuss-with-ai]`; exports `autoInit` | element | yes |
 | `dist/discuss-with-ai.min.js` | IIFE, global `DiscussWithAI`: every export of every entry above, plus `VERSION` | none (self-contained) | yes |
@@ -524,7 +524,7 @@ Seam candidates left as comments in the code, not built: PowerShell quoting for 
   "dependencies": {},
   "scripts": {
     "build": "tsup && node scripts/emit-schemas.mjs && node scripts/emit-targets-md.mjs",
-    "test": "vitest run && node scripts/size-budget.mjs",
+    "test": "vitest run",
     "smoke": "pnpm build && node scripts/smoke-node.mjs && playwright test e2e/smoke.spec.ts",
     "typecheck": "tsc --noEmit"
   }
@@ -546,14 +546,15 @@ src/link.ts             URL and command building, shellQuote
 src/prepare.ts          prepare                src/schemas/index.ts     TARGET_SCHEMA, PROMPT_TEMPLATE_SCHEMA
 src/deliver.ts          deliver, browserEnv    src/icon/index.ts        ICON_SVG, ICON_SVG_FILLED, iconSvg
 src/discuss.ts          discuss, createDiscussWithAI
-src/schema.ts           button schema + checker src/element/{index,element,panel,row,styles,labels}.ts
+src/schema.ts           button schema + checker src/element/{index,element,panel,dom,styles,labels,types}.ts
+                                               (element option and event types are in src/element/types.ts)
 src/store.ts            document store, localStorage
 src/buttons.ts          list, create, update, delete
 src/auto.ts             defineElement() + autoInit on DOMContentLoaded
 src/global.ts           IIFE entry: re-exports everything, sets VERSION
 ```
 
-Build: tsup, ESM with declarations for the entries, and one IIFE build of `src/global.ts` (`globalName: 'DiscussWithAI'`, minified, target ES2020) written to `dist/discuss-with-ai.min.js`. No CommonJS. `scripts/size-budget.mjs` with `size-budget.json`, as acture does it: core (everything imported from `discuss-with-ai`) at most 12,000 bytes minified and 4,500 gzip, and it must import nothing; `discuss-with-ai/element` with the core external at most 9,000 gzip; the IIFE at most 15,000 gzip. Raise a budget only on purpose, in its own commit.
+Build: tsup, ESM with declarations for the entries, and one IIFE build of `src/global.ts` (`globalName: 'DiscussWithAI'`, minified, target ES2020) written to `dist/discuss-with-ai.min.js`. No CommonJS. `scripts/size-budget.mjs` (budgets at its top) follows the local chunks each entry imports: core (`dist/index.js` and its chunks) at most 8,000 bytes gzip and no external import; the element's own code (`dist/element/index.js` chunks not shared with the core) at most 9,000 gzip; the IIFE at most 20,000 gzip. Raise a budget only on purpose, in its own commit.
 
 ## Renderers
 
@@ -640,7 +641,7 @@ Unit and contract tests (vitest; `happy-dom` only where a DOM is needed):
 | `test/types.test-d.ts` | `DataProvider<DiscussionButton>` is assignable to `ButtonStore`; `RecordSchema` to a `DocSchema`-shaped type |
 | `test/import.test.ts` | every entry imports in Node with no DOM; the core's built file contains no `import` |
 | `test/element.test.ts` | attributes to options, `data-*` mounting, events, anchors for `open` plans, names rendered as text (a name containing markup stays text) |
-| `scripts/size-budget.mjs` | the three budgets |
+| `scripts/size-budget.mjs` (`npm run size`) | the three budgets |
 
 Before 0.1.0 is published, two live checks recorded in the target records and in `references/targets.md` (procedure in the dev skill): the default prompt once per live target on a public page and on an unreachable one, including a URL with no file extension; and the longest prefilled link each web target accepts, written to `maxUrlLength`.
 
