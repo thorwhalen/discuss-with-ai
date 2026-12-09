@@ -48,7 +48,7 @@ Same element, set with `variant`:
 
 The `targets` attribute lists the targets to offer, by id; each gets one fixed button. Other attributes: `label`, `icon-only`, `content="text"` (send the page text instead of the link), `prompt`, `custom="off"`, `storage-key`, `no-trigger` (open it from your own button with `el.show(anchor)`).
 
-Style it with `--dwa-*` custom properties and `::part()`. Readers can save their own named buttons (target, prompt, model, effort); they are kept in localStorage unless you pass a `store`. Runnable pages are in [examples/](https://github.com/thorwhalen/discuss-with-ai/tree/main/examples) in the repository.
+Style it with `--dwa-*` custom properties and `::part()`: `--dwa-font`, `--dwa-fg`, `--dwa-bg`, `--dwa-border`, `--dwa-accent`, `--dwa-gap`, `--dwa-radius` (the panel's corners) and `--dwa-control-radius` (buttons, fields and notices inside it; default 8px). `options.notices` adds one-line notices at the top of the panel, e.g. to say a destination is not offered on this device. Readers can save their own named buttons (target, prompt, model, effort); they are kept in localStorage unless you pass a `store`. Runnable pages are in [examples/](https://github.com/thorwhalen/discuss-with-ai/tree/main/examples) in the repository.
 
 ## Targets: what is verified
 
@@ -94,6 +94,15 @@ import { TARGETS } from 'discuss-with-ai/targets';
 const plan = await prepare({ target: 'claude' }, { targets: TARGETS });
 console.log(plan.prompt, plan.warnings);
 await deliver(plan);              // call it inside the click
+```
+
+One-tap: skip the panel when there is one destination. With a single target there is nothing to choose, so call the headless `discuss()` from your own button; it prepares and delivers in one step, and must run inside the click so the browser allows the new tab:
+
+```ts
+import { discuss } from 'discuss-with-ai';
+import { TARGETS } from 'discuss-with-ai/targets';
+
+button.onclick = () => discuss({ target: 'claude' }, { targets: TARGETS });
 ```
 
 Five seams, each one option with a working default: `source` (what the AI reads; try `chainResolvers(githubRaw, markdownAlternate)` from `discuss-with-ai/resolvers`), `extract` (page text), `targets`, `store` (anything shaped like a zodal data provider, or `createDocumentStore` over one JSON document) and `env` (browser effects). Entries: `discuss-with-ai/targets`, `/resolvers`, `/prompts`, `/schemas`, `/icon`, `/element`, `/auto`.

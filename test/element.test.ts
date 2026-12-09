@@ -82,7 +82,7 @@ describe('element', () => {
     await tick();
     expect(t.getAttribute('aria-expanded')).toBe('true');
     expect(root(el).querySelectorAll('.li').length).toBe(2);
-    expect(root(el).textContent).toContain('New button');
+    expect(root(el).textContent).toContain('Add a button…');
     el.hide();
     expect(t.getAttribute('aria-expanded')).toBe('false');
   });

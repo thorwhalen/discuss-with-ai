@@ -24,7 +24,7 @@ export const LABELS: Readonly<Labels> = Object.freeze({
   deleted: 'Button deleted.',
   undo: 'Undo',
   buttonName: 'Button name',
-  newButton: 'New button',
+  newButton: 'Add a button…',
   copyPrompt: 'Copy prompt',
   sendText: 'Send the page text instead of a link',
   notKept: 'These buttons will not be kept after you leave the page.',
